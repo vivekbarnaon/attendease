@@ -5,6 +5,7 @@ import cookieParser from "cookie-parser";
 import { rateLimit } from "express-rate-limit";
 import { env } from "./config/env.js";
 import apiRouter from "./routes/index.js";
+import { csrfOriginCheck } from "./middleware/csrf.middleware.js";
 import {
   errorHandler,
   notFoundHandler,
@@ -39,6 +40,7 @@ app.use("/api", apiRateLimiter);
 app.use(express.json({ limit: "1mb" }));
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
+app.use("/api", csrfOriginCheck);
 
 app.use("/api", apiRouter);
 
