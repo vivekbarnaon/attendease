@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Controller, useForm } from "react-hook-form";
@@ -19,12 +19,14 @@ import {
   loginSchema,
   type LoginFormValues,
 } from "@/features/auth/login.schema";
-import { extractApiErrorMessage } from "@/lib/api-client";
+import { useAuth } from "@/hooks/useAuth";
+import { extractApiErrorMessage } from "@/lib/axios";
 import { cn } from "@/lib/cn";
-import { loginUser } from "@/services/auth.service";
+import { ROLE_REDIRECT_PATHS } from "@/types/auth.types";
 
 export function LoginForm() {
   const router = useRouter();
+  const { user, isAuthenticated, isLoading, loginUser } = useAuth();
   const [showPassword, setShowPassword] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
 
@@ -43,7 +45,14 @@ export function LoginForm() {
     },
   });
 
+  useEffect(() => {
+    if (!isLoading && isAuthenticated && user) {
+      router.replace(ROLE_REDIRECT_PATHS[user.role]);
+    }
+  }, [isLoading, isAuthenticated, user, router]);
+
   const onSubmit = async (values: LoginFormValues) => {
+    if (isSubmitting) return;
     setServerError(null);
 
     try {
@@ -54,11 +63,27 @@ export function LoginForm() {
         rememberMe: values.rememberMe,
       });
 
-      router.push(result.redirectTo);
+      router.replace(result.redirectTo);
     } catch (error) {
       setServerError(extractApiErrorMessage(error));
     }
   };
+
+  if (isLoading || (isAuthenticated && user)) {
+    return (
+      <div className="flex flex-col items-center justify-center py-12 text-center">
+        <Loader2
+          className="h-6 w-6 animate-spin text-primary"
+          aria-hidden="true"
+        />
+        <p className="mt-3 text-sm text-muted">
+          {isAuthenticated
+            ? "Redirecting to your workspace..."
+            : "Checking active session..."}
+        </p>
+      </div>
+    );
+  }
 
   return (
     <div>

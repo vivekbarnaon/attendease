@@ -30,29 +30,58 @@ export const ROLE_REDIRECT_PATHS: Record<UserRole, string> = {
   EMPLOYEE: "/employee",
 };
 
-export interface LoginRequestPayload {
-  email: string;
-  password: string;
-  requestedRole: UserRole;
-  rememberMe: boolean;
+export interface DepartmentSummary {
+  id: string;
+  name: string;
 }
 
 export interface AuthenticatedUser {
   id: string;
-  fullName: string;
+  name: string;
   email: string;
   role: UserRole;
-  department?: string | null;
-  designation?: string | null;
+  departmentId: string | null;
+  department: DepartmentSummary | null;
+  designation: string | null;
   isActive: boolean;
+  isEmailVerified: boolean;
+  mustChangePassword: boolean;
+  createdAt: string;
+  updatedAt: string;
 }
 
-export interface LoginApiResponse {
+export interface LoginRequestPayload {
+  email: string;
+  password: string;
+  requestedRole: UserRole;
+  rememberMe?: boolean;
+}
+
+export interface ForgotPasswordPayload {
+  email: string;
+}
+
+export interface ResetPasswordPayload {
+  token: string;
+  password: string;
+}
+
+export interface AcceptInvitationPayload {
+  token: string;
+  password: string;
+}
+
+export interface AuthUserApiResponse {
   success: boolean;
-  message: string;
+  message?: string;
   data: {
     user: AuthenticatedUser;
   };
+}
+
+export interface MessageApiResponse {
+  success: boolean;
+  message: string;
 }
 
 export interface ApiErrorResponse {

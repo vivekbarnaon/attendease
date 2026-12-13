@@ -10,10 +10,15 @@ const envSchema = z.object({
   DATABASE_URL: z.string().optional().default(""),
   DIRECT_URL: z.string().optional().default(""),
   JWT_SECRET: z.string().optional().default(""),
+  JWT_EXPIRES_IN: z.string().min(1).default("1d"),
+  ADMIN_NAME: z.string().optional().default(""),
+  ADMIN_EMAIL: z.string().optional().default(""),
+  ADMIN_PASSWORD: z.string().optional().default(""),
   SMTP_HOST: z.string().optional().default(""),
-  SMTP_PORT: z.string().optional().default(""),
+  SMTP_PORT: z.coerce.number().int().positive().default(587),
   SMTP_USER: z.string().optional().default(""),
   SMTP_PASS: z.string().optional().default(""),
+  SMTP_FROM: z.string().optional().default(""),
 });
 
 const parsedEnv = envSchema.safeParse(process.env);

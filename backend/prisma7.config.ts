@@ -1,0 +1,13 @@
+import "dotenv/config";
+import { defineConfig } from "prisma/config";
+
+export default defineConfig({
+  schema: "prisma/schema.prisma",
+  migrations: {
+    path: "prisma/migrations",
+  },
+  datasource: {
+    // Use direct/session connection for Prisma CLI migrations
+    url: process.env["DIRECT_URL"] || process.env["DATABASE_URL"],
+  },
+});
