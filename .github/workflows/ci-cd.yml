@@ -67,8 +67,8 @@ jobs:
     permissions:
       contents: read
     env:
-      AGE_KEY_FILE: ${{ vars.AGE_KEY_FILE }}
-      KUBECONFIG: /home/vivekk/.kube/config
+      AGE_KEY_FILE: ${{ vars.AGE_KEY_FILE || '/home/vivekk/.config/age/keys.txt' }}
+      KUBECONFIG: /home/vivekk/.kube/attendease-config
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -118,12 +118,12 @@ jobs:
             exit 1
           fi
 
-          # 3. Verify Kubernetes cluster connectivity and ensure namespace exists
+          # 3. Verify Kubernetes cluster connectivity and namespace access
           if ! kubectl get --raw=/version >/dev/null 2>&1; then
             echo "::error::Cannot reach Kubernetes API server from self-hosted runner."
             exit 1
           fi
-          kubectl apply -f k8s/namespace.yaml
+          kubectl get deployments --namespace "$NAMESPACE" >/dev/null
 
           # 4. Securely decrypt environment file into restricted temp directory
           TMP_DIR="$(mktemp -d)"
