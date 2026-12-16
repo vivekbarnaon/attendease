@@ -7,6 +7,7 @@ import { getAllowedOrigins } from "./config/env.js";
 import { AppError } from "./utils/AppError.js";
 import apiRouter from "./routes/index.js";
 import { csrfOriginCheck } from "./middleware/csrf.middleware.js";
+import { requestLogger } from "./middleware/logger.middleware.js";
 import {
   errorHandler,
   notFoundHandler,
@@ -16,6 +17,8 @@ const app = express();
 
 // Trust first proxy when deployed behind Render or another reverse proxy
 app.set("trust proxy", 1);
+
+app.use(requestLogger);
 
 app.use(helmet());
 

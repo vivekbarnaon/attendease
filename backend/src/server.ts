@@ -1,14 +1,16 @@
 import { env } from "./config/env.js";
+import { logger } from "./config/logger.js";
 import app from "./app.js";
 
 const server = app.listen(env.PORT, () => {
-  console.log(
-    `AttendEase API server running on http://localhost:${env.PORT} (${env.NODE_ENV})`
+  logger.info(
+    { port: env.PORT, env: env.NODE_ENV },
+    `AttendEase API server running on http://localhost:${env.PORT}`
   );
 });
 
 const shutdown = (signal: string) => {
-  console.log(`Received ${signal}. Shutting down server gracefully...`);
+  logger.info({ signal }, "Shutting down server gracefully...");
   server.close(() => {
     process.exit(0);
   });

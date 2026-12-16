@@ -1,6 +1,7 @@
 import type { NextFunction, Request, Response } from "express";
 import { ZodError } from "zod";
 import { env } from "../config/env.js";
+import { logger } from "../config/logger.js";
 import { AppError } from "../utils/AppError.js";
 
 export function notFoundHandler(req: Request, res: Response): void {
@@ -46,7 +47,7 @@ export function errorHandler(
     return;
   }
 
-  console.error("Unhandled backend error:", err);
+  logger.error({ err }, "Unhandled backend error");
 
   res.status(500).json({
     success: false,
