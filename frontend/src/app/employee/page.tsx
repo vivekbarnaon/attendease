@@ -285,7 +285,7 @@ function EmployeeOverviewContent() {
                 )}
               </div>
             </div>
-            <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-50 text-primary">
+            <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-orange-50 text-accent-orange">
               <Clock3 className="h-5 w-5" aria-hidden="true" />
             </span>
           </div>
@@ -304,7 +304,7 @@ function EmployeeOverviewContent() {
                 )}
               </p>
             </div>
-            <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-50 text-primary">
+            <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-orange-50 text-accent-orange">
               <Timer className="h-5 w-5" aria-hidden="true" />
             </span>
           </div>

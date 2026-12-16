@@ -89,10 +89,14 @@ export function EmployeeSidebar({
   const pathname = usePathname();
 
   const renderBody = (collapsed: boolean, isMobile = false) => (
-    <div className="flex h-full flex-col bg-foreground text-white">
+    <div className="relative flex h-full flex-col overflow-hidden bg-editorial-dark text-white">
+      <div
+        className="sunset-dark-glow pointer-events-none absolute inset-0 opacity-55"
+        aria-hidden="true"
+      />
       <div
         className={cn(
-          "flex h-16 items-center border-b border-white/10",
+          "relative flex h-16 items-center border-b border-white/10",
           collapsed ? "justify-center px-2" : "justify-between px-4"
         )}
       >
@@ -101,7 +105,7 @@ export function EmployeeSidebar({
           onClick={onCloseMobile}
           className="flex items-center gap-2.5 overflow-hidden"
         >
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary text-white">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-amber-400 to-orange-600 text-editorial-dark shadow-xs">
             <Clock className="h-5 w-5" aria-hidden="true" />
           </span>
           {!collapsed && (
@@ -144,7 +148,7 @@ export function EmployeeSidebar({
 
       <nav
         aria-label="Employee sidebar navigation"
-        className="flex-1 space-y-1 overflow-y-auto px-3 py-4"
+        className="relative flex-1 space-y-1 overflow-y-auto px-3 py-4"
       >
         {EMPLOYEE_NAV_ITEMS.map((item) => {
           const Icon = item.icon;
@@ -190,7 +194,7 @@ export function EmployeeSidebar({
                 "flex items-center rounded-lg px-3 py-2 text-sm font-medium transition-colors",
                 collapsed ? "justify-center" : "gap-3",
                 isActive
-                  ? "bg-primary text-white shadow-xs"
+                  ? "bg-gradient-to-r from-amber-400 to-orange-500 font-semibold text-editorial-dark shadow-xs"
                   : "text-slate-300 hover:bg-white/10 hover:text-white"
               )}
             >
@@ -201,7 +205,7 @@ export function EmployeeSidebar({
         })}
       </nav>
 
-      <div className="border-t border-white/10 p-3">
+      <div className="relative border-t border-white/10 p-3">
         <button
           type="button"
           onClick={onLogout}

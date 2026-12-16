@@ -27,7 +27,7 @@ const ATTENDANCE_STYLES: Record<
   },
   ON_LEAVE: {
     label: "On Leave",
-    className: "bg-blue-50 text-primary ring-1 ring-blue-200",
+    className: "bg-orange-50 text-accent-orange ring-1 ring-orange-200",
   },
   PENDING: {
     label: "Pending",

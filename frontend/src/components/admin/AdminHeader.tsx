@@ -122,7 +122,7 @@ export function AdminHeader({
 
           {user && (
             <div className="hidden items-center gap-2.5 rounded-lg border border-border bg-background px-3 py-1.5 sm:flex">
-              <span className="flex h-7 w-7 items-center justify-center rounded-md bg-blue-50 text-primary">
+              <span className="flex h-7 w-7 items-center justify-center rounded-md bg-orange-50 text-accent-orange">
                 <Shield className="h-3.5 w-3.5" aria-hidden="true" />
               </span>
               <div className="text-left leading-tight">

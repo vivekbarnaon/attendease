@@ -187,7 +187,7 @@ function HrMyLeaveContent() {
       <div className="grid gap-6 lg:grid-cols-12">
         <section className="rounded-2xl border border-border bg-surface p-6 shadow-xs lg:col-span-5">
           <div className="flex items-center gap-2.5 border-b border-border pb-4">
-            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-50 text-primary">
+            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-orange-50 text-accent-orange">
               <CalendarPlus className="h-5 w-5" aria-hidden="true" />
             </span>
             <div>

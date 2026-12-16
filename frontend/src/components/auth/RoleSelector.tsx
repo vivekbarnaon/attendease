@@ -58,8 +58,8 @@ export function RoleSelector({
                 "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1",
                 "disabled:cursor-not-allowed disabled:opacity-60",
                 isSelected
-                  ? "border-primary bg-blue-50/80 text-primary shadow-xs ring-1 ring-primary"
-                  : "border-border bg-surface text-muted hover:border-slate-300 hover:bg-slate-50 hover:text-foreground"
+                  ? "border-accent-orange bg-orange-50/90 text-editorial-dark shadow-xs ring-1 ring-accent-orange"
+                  : "border-border bg-surface text-muted hover:border-stone-300 hover:bg-stone-50 hover:text-foreground"
               )}
             >
               <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />

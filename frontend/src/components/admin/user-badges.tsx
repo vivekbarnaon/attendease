@@ -13,9 +13,9 @@ export function formatShortDate(isoDate: string): string {
 }
 
 const ROLE_BADGE_STYLES: Record<UserRole, string> = {
-  ADMIN: "bg-slate-900 text-white",
-  HR: "bg-blue-50 text-primary ring-1 ring-blue-200",
-  EMPLOYEE: "bg-slate-100 text-foreground ring-1 ring-slate-200",
+  ADMIN: "bg-editorial-dark text-amber-300 ring-1 ring-editorial-dark",
+  HR: "bg-orange-50 text-accent-orange ring-1 ring-orange-200",
+  EMPLOYEE: "bg-stone-100 text-foreground ring-1 ring-stone-200",
 };
 
 export function RoleBadge({ role }: { role: UserRole }) {
