@@ -20,6 +20,25 @@ enum InvitationStatus {
   EXPIRED
 }
 
+enum AttendanceStatus {
+  PRESENT
+  HALF_DAY
+  ABSENT
+  ON_LEAVE
+}
+
+enum LeaveType {
+  ANNUAL
+  SICK
+  CASUAL
+}
+
+enum LeaveStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
 model Department {
   id          String   @id @default(uuid())
   name        String   @unique
@@ -30,22 +49,26 @@ model Department {
 }
 
 model User {
-  id                  String               @id @default(uuid())
-  name                String
-  email               String               @unique
-  password            String?
-  role                Role                 @default(EMPLOYEE)
-  departmentId        String?
-  department          Department?          @relation(fields: [departmentId], references: [id], onDelete: SetNull)
-  designation         String?
-  isActive            Boolean              @default(true)
-  isEmailVerified     Boolean              @default(false)
-  mustChangePassword  Boolean              @default(false)
-  tokenVersion        Int                  @default(0)
-  invitations         Invitation[]
-  passwordResetTokens PasswordResetToken[]
-  createdAt           DateTime             @default(now())
-  updatedAt           DateTime             @updatedAt
+  id                    String               @id @default(uuid())
+  name                  String
+  email                 String               @unique
+  password              String?
+  role                  Role                 @default(EMPLOYEE)
+  departmentId          String?
+  department            Department?          @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+  designation           String?
+  isActive              Boolean              @default(true)
+  isEmailVerified       Boolean              @default(false)
+  mustChangePassword    Boolean              @default(false)
+  tokenVersion          Int                  @default(0)
+  invitations           Invitation[]
+  passwordResetTokens   PasswordResetToken[]
+  attendanceRecords     Attendance[]
+  leaveBalances         LeaveBalance[]
+  leaveRequests         LeaveRequest[]       @relation("UserLeaveRequests")
+  reviewedLeaveRequests LeaveRequest[]       @relation("LeaveReviewer")
+  createdAt             DateTime             @default(now())
+  updatedAt             DateTime             @updatedAt
 
   @@index([role])
   @@index([departmentId])
@@ -77,4 +100,59 @@ model PasswordResetToken {
   createdAt DateTime  @default(now())
 
   @@index([userId])
+}
+
+model Attendance {
+  id             String           @id @default(uuid())
+  userId         String
+  user           User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  date           DateTime         @db.Date
+  checkIn        DateTime?
+  checkOut       DateTime?
+  workingMinutes Int              @default(0)
+  status         AttendanceStatus @default(PRESENT)
+  notes          String?
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+
+  @@unique([userId, date])
+  @@index([date])
+}
+
+model LeaveBalance {
+  id          String   @id @default(uuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  year        Int
+  annualTotal Int      @default(18)
+  annualUsed  Int      @default(0)
+  sickTotal   Int      @default(10)
+  sickUsed    Int      @default(0)
+  casualTotal Int      @default(8)
+  casualUsed  Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([userId, year])
+}
+
+model LeaveRequest {
+  id              String      @id @default(uuid())
+  userId          String
+  user            User        @relation("UserLeaveRequests", fields: [userId], references: [id], onDelete: Cascade)
+  leaveType       LeaveType
+  startDate       DateTime    @db.Date
+  endDate         DateTime    @db.Date
+  totalDays       Int
+  reason          String
+  status          LeaveStatus @default(PENDING)
+  reviewedById    String?
+  reviewedBy      User?       @relation("LeaveReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+  reviewedAt      DateTime?
+  rejectionReason String?
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+
+  @@index([userId, status])
+  @@index([status, startDate])
 }

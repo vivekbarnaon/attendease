@@ -1,0 +1,92 @@
+import { cn } from "@/lib/cn";
+import type {
+  AttendanceStatus,
+  LeaveStatus,
+  LeaveType,
+} from "@/types/hr.types";
+
+const ATTENDANCE_STYLES: Record<
+  AttendanceStatus,
+  { label: string; className: string }
+> = {
+  PRESENT: {
+    label: "Present",
+    className: "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200",
+  },
+  HALF_DAY: {
+    label: "Half Day",
+    className: "bg-amber-50 text-amber-700 ring-1 ring-amber-200",
+  },
+  ABSENT: {
+    label: "Absent",
+    className: "bg-red-50 text-red-700 ring-1 ring-red-200",
+  },
+  ON_LEAVE: {
+    label: "On Leave",
+    className: "bg-blue-50 text-primary ring-1 ring-blue-200",
+  },
+};
+
+export function AttendanceStatusBadge({
+  status,
+}: {
+  status: AttendanceStatus;
+}) {
+  const style = ATTENDANCE_STYLES[status];
+  return (
+    <span
+      className={cn(
+        "inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium",
+        style.className
+      )}
+    >
+      {style.label}
+    </span>
+  );
+}
+
+const LEAVE_STATUS_STYLES: Record<
+  LeaveStatus,
+  { label: string; className: string }
+> = {
+  PENDING: {
+    label: "Pending",
+    className: "bg-amber-50 text-amber-700 ring-1 ring-amber-200",
+  },
+  APPROVED: {
+    label: "Approved",
+    className: "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200",
+  },
+  REJECTED: {
+    label: "Rejected",
+    className: "bg-red-50 text-red-700 ring-1 ring-red-200",
+  },
+};
+
+export function LeaveStatusBadge({ status }: { status: LeaveStatus }) {
+  const style = LEAVE_STATUS_STYLES[status];
+  return (
+    <span
+      className={cn(
+        "inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium",
+        style.className
+      )}
+    >
+      {style.label}
+    </span>
+  );
+}
+
+const LEAVE_TYPE_LABELS: Record<LeaveType, string> = {
+  ANNUAL: "Annual Leave",
+  SICK: "Sick Leave",
+  CASUAL: "Casual Leave",
+};
+
+export function LeaveTypeBadge({ leaveType }: { leaveType: LeaveType }) {
+  return (
+    <span className="inline-flex items-center rounded-md bg-slate-100 px-2 py-0.5 text-xs font-medium text-foreground">
+      {LEAVE_TYPE_LABELS[leaveType]}
+    </span>
+  );
+}
