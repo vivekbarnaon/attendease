@@ -265,3 +265,76 @@ export async function updateUserStatus(
 
   return updatedUser;
 }
+
+export async function getAdminOverview() {
+  const [
+    totalEmployees,
+    totalHr,
+    activeUsers,
+    inactiveUsers,
+    recentUsers,
+    departments,
+    recentActivity,
+  ] = await Promise.all([
+    prisma.user.count({ where: { role: "EMPLOYEE" } }),
+    prisma.user.count({ where: { role: "HR" } }),
+    prisma.user.count({ where: { isActive: true } }),
+    prisma.user.count({ where: { isActive: false } }),
+    prisma.user.findMany({
+      select: safeUserSelect,
+      orderBy: { createdAt: "desc" },
+      take: 5,
+    }),
+    prisma.department.findMany({
+      select: {
+        id: true,
+        name: true,
+        _count: {
+          select: {
+            users: true,
+          },
+        },
+      },
+      orderBy: {
+        users: {
+          _count: "desc",
+        },
+      },
+    }),
+    prisma.invitation.findMany({
+      orderBy: { updatedAt: "desc" },
+      take: 6,
+      select: {
+        id: true,
+        status: true,
+        createdAt: true,
+        acceptedAt: true,
+        expiresAt: true,
+        user: {
+          select: {
+            id: true,
+            name: true,
+            email: true,
+            role: true,
+          },
+        },
+      },
+    }),
+  ]);
+
+  return {
+    stats: {
+      totalEmployees,
+      totalHr,
+      activeUsers,
+      inactiveUsers,
+    },
+    recentUsers,
+    departments: departments.map((dept) => ({
+      id: dept.id,
+      name: dept.name,
+      userCount: dept._count.users,
+    })),
+    recentActivity,
+  };
+}
