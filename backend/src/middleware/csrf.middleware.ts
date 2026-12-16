@@ -1,5 +1,5 @@
 import type { NextFunction, Request, Response } from "express";
-import { env } from "../config/env.js";
+import { env, getAllowedOrigins } from "../config/env.js";
 import { AppError } from "../utils/AppError.js";
 import { AUTH_COOKIE_NAME } from "../utils/jwt.js";
 
@@ -19,11 +19,11 @@ export function csrfOriginCheck(
     return;
   }
 
-  const expectedOrigin = new URL(env.FRONTEND_URL).origin;
+  const allowedOrigins = getAllowedOrigins();
   const requestOrigin = req.get("origin");
 
   if (requestOrigin) {
-    if (requestOrigin !== expectedOrigin) {
+    if (!allowedOrigins.has(requestOrigin)) {
       next(new AppError("CSRF validation failed: invalid request origin.", 403));
       return;
     }
@@ -34,7 +34,7 @@ export function csrfOriginCheck(
   const referer = req.get("referer");
   if (referer) {
     try {
-      if (new URL(referer).origin !== expectedOrigin) {
+      if (!allowedOrigins.has(new URL(referer).origin)) {
         next(
           new AppError("CSRF validation failed: invalid request referer.", 403)
         );

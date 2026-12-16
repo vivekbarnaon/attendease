@@ -1,0 +1,12 @@
+services:
+  attendease-backend:
+    image: ${BACKEND_IMAGE:-ghcr.io/vivekbarnaon/attendease-backend:latest}
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: attendease-backend
+    restart: unless-stopped
+    ports:
+      - "${PORT:-5001}:${PORT:-5001}"
+    env_file:
+      - .env

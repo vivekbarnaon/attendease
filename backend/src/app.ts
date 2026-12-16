@@ -3,7 +3,8 @@ import cors from "cors";
 import helmet from "helmet";
 import cookieParser from "cookie-parser";
 import { rateLimit } from "express-rate-limit";
-import { env } from "./config/env.js";
+import { getAllowedOrigins } from "./config/env.js";
+import { AppError } from "./utils/AppError.js";
 import apiRouter from "./routes/index.js";
 import { csrfOriginCheck } from "./middleware/csrf.middleware.js";
 import {
@@ -18,9 +19,17 @@ app.set("trust proxy", 1);
 
 app.use(helmet());
 
+const allowedOrigins = getAllowedOrigins();
+
 app.use(
   cors({
-    origin: env.FRONTEND_URL,
+    origin: (origin, callback) => {
+      if (!origin || allowedOrigins.has(origin)) {
+        callback(null, true);
+        return;
+      }
+      callback(new AppError("Origin not allowed by CORS.", 403));
+    },
     credentials: true,
   })
 );
