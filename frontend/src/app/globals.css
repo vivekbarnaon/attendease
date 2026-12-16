@@ -1,13 +1,17 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f8fafc;
+  --background: #faf7f2;
   --surface: #ffffff;
-  --foreground: #101828;
-  --muted: #475467;
-  --border: #e2e8f0;
-  --primary: #2563eb;
-  --primary-hover: #1d4ed8;
+  --foreground: #09090b;
+  --muted: #57534e;
+  --border: #e7e5e4;
+  --primary: #ea580c;
+  --primary-hover: #c2410c;
+  --accent-amber: #f59e0b;
+  --accent-orange: #ea580c;
+  --editorial-dark: #09090b;
+  --editorial-warm: #faf7f2;
 }
 
 @theme inline {
@@ -18,7 +22,12 @@
   --color-border: var(--border);
   --color-primary: var(--primary);
   --color-primary-hover: var(--primary-hover);
+  --color-accent-amber: var(--accent-amber);
+  --color-accent-orange: var(--accent-orange);
+  --color-editorial-dark: var(--editorial-dark);
+  --color-editorial-warm: var(--editorial-warm);
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --animate-marquee: attendease-marquee 20s linear infinite;
 }
 
 html {
@@ -30,4 +39,54 @@ body {
   background-color: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans);
+}
+
+@keyframes sunset-drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-14px, 10px, 0) scale(1.04);
+  }
+}
+
+@keyframes attendease-marquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.attendease-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: attendease-marquee 20s linear infinite;
+  will-change: transform;
+}
+
+.sunset-mesh-glow {
+  background:
+    radial-gradient(62% 62% at 86% 24%, rgba(234, 88, 12, 0.78) 0%, rgba(245, 158, 11, 0.56) 36%, rgba(251, 191, 36, 0.16) 64%, transparent 100%),
+    radial-gradient(48% 54% at 76% 72%, rgba(154, 52, 18, 0.42) 0%, rgba(245, 158, 11, 0.18) 52%, transparent 100%),
+    radial-gradient(55% 45% at 15% 88%, rgba(254, 215, 170, 0.35) 0%, transparent 72%);
+  animation: sunset-drift 14s ease-in-out infinite;
+}
+
+.sunset-dark-glow {
+  background:
+    radial-gradient(52% 64% at 88% 22%, rgba(234, 88, 12, 0.48) 0%, rgba(245, 158, 11, 0.24) 40%, transparent 74%),
+    radial-gradient(42% 52% at 12% 88%, rgba(194, 65, 12, 0.24) 0%, transparent 70%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .sunset-mesh-glow {
+    animation: none;
+  }
 }

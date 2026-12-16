@@ -22,15 +22,15 @@ const WORKSPACE_LINKS: readonly FooterLink[] = [
 
 export function Footer() {
   return (
-    <footer className="border-t border-border bg-surface">
+    <footer className="border-t border-stone-200 bg-surface">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="grid gap-10 md:grid-cols-12">
           <div className="md:col-span-5">
             <Link href="/" className="inline-flex items-center gap-2.5">
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-white">
-                <Clock className="h-4 w-4" aria-hidden="true" />
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-editorial-dark text-white">
+                <Clock className="h-4 w-4 text-amber-400" aria-hidden="true" />
               </span>
-              <span className="text-base font-bold tracking-tight text-foreground">
+              <span className="text-base font-bold tracking-tight text-editorial-dark">
                 {siteConfig.name}
               </span>
             </Link>
@@ -42,7 +42,7 @@ export function Footer() {
 
           <div className="grid grid-cols-2 gap-8 md:col-span-7 md:justify-items-end">
             <div>
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-foreground">
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-editorial-dark">
                 Platform
               </h3>
               <ul className="mt-4 space-y-2.5">
@@ -50,7 +50,7 @@ export function Footer() {
                   <li key={link.href}>
                     <a
                       href={link.href}
-                      className="text-sm text-muted transition-colors hover:text-foreground"
+                      className="text-sm text-muted transition-colors hover:text-accent-orange"
                     >
                       {link.label}
                     </a>
@@ -60,7 +60,7 @@ export function Footer() {
             </div>
 
             <div>
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-foreground">
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-editorial-dark">
                 Access
               </h3>
               <ul className="mt-4 space-y-2.5">
@@ -68,7 +68,7 @@ export function Footer() {
                   <li key={link.label}>
                     <Link
                       href={link.href}
-                      className="text-sm text-muted transition-colors hover:text-foreground"
+                      className="text-sm text-muted transition-colors hover:text-accent-orange"
                     >
                       {link.label}
                     </Link>
@@ -79,7 +79,7 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="mt-10 flex flex-col items-start justify-between gap-4 border-t border-border pt-6 text-xs text-muted sm:flex-row sm:items-center">
+        <div className="mt-10 flex flex-col items-start justify-between gap-4 border-t border-stone-200 pt-6 text-xs text-muted sm:flex-row sm:items-center">
           <p>© 2026 {siteConfig.name}. All rights reserved.</p>
           <p>Enterprise Attendance &amp; Workforce Management</p>
         </div>

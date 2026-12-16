@@ -141,7 +141,7 @@ export default function EmployeeWorkingHoursPage() {
               value={formatDurationMinutes(data.summary.todayMinutes)}
               helperText="Hours completed today"
               icon={Clock}
-              toneClass="bg-blue-50 text-primary"
+              toneClass="bg-orange-50 text-accent-orange"
             />
             <SummaryMetricCard
               label="Weekly Working Hours"
@@ -169,7 +169,7 @@ export default function EmployeeWorkingHoursPage() {
           </section>
 
           {/* Backend calculation note */}
-          <section className="rounded-xl border border-blue-200 bg-blue-50/70 px-5 py-4">
+          <section className="rounded-xl border border-orange-200/80 bg-orange-50/70 px-5 py-4">
             <div className="flex items-start gap-3">
               <Info
                 className="mt-0.5 h-5 w-5 shrink-0 text-primary"

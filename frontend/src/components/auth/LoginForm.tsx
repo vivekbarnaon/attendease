@@ -246,7 +246,7 @@ export function LoginForm() {
 
           <Link
             href="/forgot-password"
-            className="text-sm font-medium text-primary transition-colors hover:text-primary-hover"
+            className="text-sm font-medium text-accent-orange transition-colors hover:text-orange-700"
           >
             Forgot password?
           </Link>
@@ -255,7 +255,7 @@ export function LoginForm() {
         <button
           type="submit"
           disabled={isSubmitting}
-          className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-70"
+          className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-editorial-dark px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition-all hover:bg-stone-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-editorial-dark focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-70"
         >
           {isSubmitting ? (
             <>

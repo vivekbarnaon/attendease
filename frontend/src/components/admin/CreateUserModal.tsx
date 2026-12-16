@@ -82,7 +82,7 @@ export function CreateUserModal({
       <div className="w-full max-w-lg rounded-2xl border border-border bg-surface p-6 shadow-xl">
         <div className="flex items-start justify-between gap-4 border-b border-border pb-4">
           <div className="flex items-center gap-3">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-primary">
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-orange-50 text-accent-orange">
               <UserPlus className="h-5 w-5" aria-hidden="true" />
             </span>
             <div>
@@ -265,7 +265,7 @@ export function CreateUserModal({
             )}
           </div>
 
-          <div className="flex items-start gap-2 rounded-xl border border-blue-100 bg-blue-50/70 px-3.5 py-2.5 text-xs text-slate-700">
+          <div className="flex items-start gap-2 rounded-xl border border-orange-200/80 bg-orange-50/70 px-3.5 py-2.5 text-xs text-slate-700">
             <MailCheck
               className="mt-0.5 h-4 w-4 shrink-0 text-primary"
               aria-hidden="true"
