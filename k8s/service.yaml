@@ -1,0 +1,18 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: attendease-backend
+  namespace: attendease
+  labels:
+    app: attendease-backend
+    app.kubernetes.io/name: attendease-backend
+    app.kubernetes.io/part-of: attendease
+spec:
+  type: ClusterIP
+  selector:
+    app: attendease-backend
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+      protocol: TCP

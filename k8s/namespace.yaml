@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: attendease
+  labels:
+    app.kubernetes.io/name: attendease
+    app.kubernetes.io/part-of: attendease

@@ -1,0 +1,5 @@
+namespace: attendease
+image_repository: ghcr.io/vivekbarnaon/attendease-backend
+secret_name: attendease-backend-env
+encrypted_env_file: backend/.env.age
+deployment_name: attendease-backend

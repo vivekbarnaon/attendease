@@ -3,6 +3,7 @@ dist/
 .env
 .env.*
 !.env.example
+!.env.age
 *.log
 .DS_Store
 *.tsbuildinfo
