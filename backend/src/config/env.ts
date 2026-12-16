@@ -7,6 +7,7 @@ const envSchema = z.object({
     .default("development"),
   PORT: z.coerce.number().int().positive().default(5000),
   FRONTEND_URL: z.string().url().default("http://localhost:3000"),
+  CORS_ORIGINS: z.string().optional().default(""),
   DATABASE_URL: z.string().optional().default(""),
   DIRECT_URL: z.string().optional().default(""),
   JWT_SECRET: z.string().optional().default(""),
@@ -33,3 +34,23 @@ if (!parsedEnv.success) {
 }
 
 export const env = parsedEnv.data;
+
+export function getAllowedOrigins(): Set<string> {
+  const origins = new Set<string>();
+  const candidates = [
+    env.FRONTEND_URL,
+    ...env.CORS_ORIGINS.split(",")
+      .map((item) => item.trim())
+      .filter(Boolean),
+  ];
+
+  for (const raw of candidates) {
+    try {
+      origins.add(new URL(raw).origin);
+    } catch {
+      // Ignore malformed entries in optional CORS_ORIGINS
+    }
+  }
+
+  return origins;
+}
