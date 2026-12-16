@@ -126,6 +126,22 @@ export async function getMyAttendance(
   const today = getTodayDateOnly();
   const skip = (query.page - 1) * query.limit;
 
+  let dateFilter: Date | { gte: Date; lt: Date } | undefined;
+  if (query.date) {
+    dateFilter = parseDateOnly(query.date);
+  } else if (query.month) {
+    const [year, month] = query.month.split("-").map(Number);
+    const startOfMonth = new Date(Date.UTC(year, month - 1, 1));
+    const startOfNextMonth = new Date(Date.UTC(year, month, 1));
+    dateFilter = { gte: startOfMonth, lt: startOfNextMonth };
+  }
+
+  const where = {
+    userId,
+    ...(dateFilter ? { date: dateFilter } : {}),
+    ...(query.status ? { status: query.status } : {}),
+  };
+
   const [todayRecord, aggregate, records, total] = await Promise.all([
     prisma.attendance.findUnique({
       where: {
@@ -136,17 +152,17 @@ export async function getMyAttendance(
       },
     }),
     prisma.attendance.aggregate({
-      where: { userId },
+      where,
       _sum: { workingMinutes: true },
       _count: { id: true },
     }),
     prisma.attendance.findMany({
-      where: { userId },
+      where,
       orderBy: { date: "desc" },
       skip,
       take: query.limit,
     }),
-    prisma.attendance.count({ where: { userId } }),
+    prisma.attendance.count({ where }),
   ]);
 
   return {
