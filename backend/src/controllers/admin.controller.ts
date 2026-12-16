@@ -1,6 +1,7 @@
 import type { Request, Response } from "express";
 import {
   createInvitedUser,
+  getAdminOverview,
   listUsers,
   updateUserStatus,
 } from "../services/invitation.service.js";
@@ -61,5 +62,17 @@ export async function patchUserStatus(
     data: {
       user,
     },
+  });
+}
+
+export async function getOverview(
+  _req: Request,
+  res: Response
+): Promise<void> {
+  const overview = await getAdminOverview();
+
+  res.status(200).json({
+    success: true,
+    data: overview,
   });
 }
