@@ -31,6 +31,8 @@ export interface EmployeeDashboardData {
 export interface MyAttendanceFilters {
   date?: string;
   month?: string;
+  startDate?: string;
+  endDate?: string;
   status?: AttendanceStatus;
   page?: number;
   limit?: number;

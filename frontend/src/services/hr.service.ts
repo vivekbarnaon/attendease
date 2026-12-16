@@ -49,6 +49,8 @@ export async function getWorkforceAttendance(
 ): Promise<WorkforceAttendanceData> {
   const query: Record<string, string | number> = {};
   if (params.date) query.date = params.date;
+  if (params.startDate) query.startDate = params.startDate;
+  if (params.endDate) query.endDate = params.endDate;
   if (params.search?.trim()) query.search = params.search.trim();
   if (params.departmentId) query.departmentId = params.departmentId;
   if (params.status) query.status = params.status;

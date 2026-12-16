@@ -39,7 +39,13 @@ export function MonthlyAttendanceChart({
             Math.round((point.workingMinutes / maxMinutes) * 120)
           );
           const barColor =
-            point.status === "HALF_DAY" ? "bg-amber-400" : "bg-primary";
+            point.status === "LATE"
+              ? "bg-orange-400"
+              : point.status === "HALF_DAY"
+                ? "bg-amber-400"
+                : point.status === "PENDING"
+                  ? "bg-slate-400"
+                  : "bg-primary";
 
           return (
             <div

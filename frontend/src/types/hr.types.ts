@@ -1,7 +1,63 @@
 import type { PaginationMeta } from "@/types/admin.types";
 import type { AuthenticatedUser, DepartmentSummary, UserRole } from "@/types/auth.types";
 
-export type AttendanceStatus = "PRESENT" | "HALF_DAY" | "ABSENT" | "ON_LEAVE";
+export type AttendanceStatus =
+  | "PRESENT"
+  | "HALF_DAY"
+  | "ABSENT"
+  | "LATE"
+  | "ON_LEAVE"
+  | "PENDING";
+
+export interface AttendancePolicy {
+  id: string;
+  key: string;
+  timezone: string;
+  workStartTime: string | null;
+  workEndTime: string | null;
+  gracePeriodMinutes: number;
+  minFullDayMinutes: number | null;
+  minHalfDayMinutes: number;
+  breakMinutes: number;
+  updatedAt: string;
+}
+
+export interface AttendanceAuditLogEntry {
+  id: string;
+  actorId: string | null;
+  targetUserId: string | null;
+  entityType: string;
+  entityId: string | null;
+  action: string;
+  metadata: Record<string, unknown> | null;
+  createdAt: string;
+  actor: {
+    id: string;
+    name: string;
+    role: UserRole;
+  } | null;
+}
+
+export interface AttendanceSummaryStats {
+  totalStaff: number;
+  presentCount: number;
+  strictPresentCount: number;
+  lateCount: number;
+  halfDayCount: number;
+  onLeaveCount: number;
+  absentCount: number;
+  pendingCount: number;
+}
+
+export interface AttendanceDepartmentSummary {
+  id: string;
+  name: string;
+  totalEmployees: number;
+  presentCount: number;
+  lateCount: number;
+  onLeaveCount: number;
+  absentCount: number;
+}
 export type LeaveType = "ANNUAL" | "SICK" | "CASUAL";
 export type LeaveStatus = "PENDING" | "APPROVED" | "REJECTED";
 
@@ -96,6 +152,8 @@ export interface HrEmployeesData {
 
 export interface WorkforceAttendanceParams {
   date?: string;
+  startDate?: string;
+  endDate?: string;
   search?: string;
   departmentId?: string;
   status?: AttendanceStatus;
@@ -104,6 +162,10 @@ export interface WorkforceAttendanceParams {
 }
 
 export interface WorkforceAttendanceData {
+  summaryDate: string;
+  policy: AttendancePolicy;
+  summary: AttendanceSummaryStats;
+  departmentSummary: AttendanceDepartmentSummary[];
   records: AttendanceRecord[];
   departments: DepartmentSummary[];
   pagination: PaginationMeta;
@@ -111,12 +173,41 @@ export interface WorkforceAttendanceData {
 
 export interface MyAttendanceData {
   today: AttendanceRecord | null;
+  policy?: AttendancePolicy;
   summary: {
     totalDays: number;
     totalWorkingMinutes: number;
   };
   records: AttendanceRecord[];
   pagination: PaginationMeta;
+}
+
+export interface MyTodayAttendanceData {
+  todayDate: string;
+  attendance: AttendanceRecord | null;
+  policy: AttendancePolicy;
+}
+
+export interface AttendanceDetailData {
+  attendance: AttendanceRecord;
+  auditLogs: AttendanceAuditLogEntry[];
+}
+
+export interface UpdateAttendancePayload {
+  checkIn?: string | null;
+  checkOut?: string | null;
+  status?: AttendanceStatus;
+  notes: string;
+}
+
+export interface UpdateAttendancePolicyPayload {
+  timezone?: string;
+  workStartTime?: string | null;
+  workEndTime?: string | null;
+  gracePeriodMinutes?: number;
+  minFullDayMinutes?: number | null;
+  minHalfDayMinutes?: number;
+  breakMinutes?: number;
 }
 
 export interface LeaveBalanceBucket {

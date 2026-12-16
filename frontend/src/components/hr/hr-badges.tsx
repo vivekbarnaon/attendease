@@ -13,6 +13,10 @@ const ATTENDANCE_STYLES: Record<
     label: "Present",
     className: "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200",
   },
+  LATE: {
+    label: "Late",
+    className: "bg-orange-50 text-orange-700 ring-1 ring-orange-200",
+  },
   HALF_DAY: {
     label: "Half Day",
     className: "bg-amber-50 text-amber-700 ring-1 ring-amber-200",
@@ -24,6 +28,10 @@ const ATTENDANCE_STYLES: Record<
   ON_LEAVE: {
     label: "On Leave",
     className: "bg-blue-50 text-primary ring-1 ring-blue-200",
+  },
+  PENDING: {
+    label: "Pending",
+    className: "bg-slate-100 text-slate-700 ring-1 ring-slate-200",
   },
 };
 

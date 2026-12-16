@@ -19,6 +19,7 @@ const envSchema = z.object({
   SMTP_USER: z.string().optional().default(""),
   SMTP_PASS: z.string().optional().default(""),
   SMTP_FROM: z.string().optional().default(""),
+  COMPANY_TIMEZONE: z.string().min(1).default("Asia/Kolkata"),
 });
 
 const parsedEnv = envSchema.safeParse(process.env);

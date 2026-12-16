@@ -27,6 +27,8 @@ export async function getEmployeeAttendance(
   const params: Record<string, string | number> = {};
   if (filters.date) params.date = filters.date;
   if (filters.month) params.month = filters.month;
+  if (filters.startDate) params.startDate = filters.startDate;
+  if (filters.endDate) params.endDate = filters.endDate;
   if (filters.status) params.status = filters.status;
   if (filters.page) params.page = filters.page;
   if (filters.limit) params.limit = filters.limit;

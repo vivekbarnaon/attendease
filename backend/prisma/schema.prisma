@@ -24,7 +24,9 @@ enum AttendanceStatus {
   PRESENT
   HALF_DAY
   ABSENT
+  LATE
   ON_LEAVE
+  PENDING
 }
 
 enum LeaveType {
@@ -67,6 +69,8 @@ model User {
   leaveBalances         LeaveBalance[]
   leaveRequests         LeaveRequest[]       @relation("UserLeaveRequests")
   reviewedLeaveRequests LeaveRequest[]       @relation("LeaveReviewer")
+  auditActorLogs        AuditLog[]           @relation("AuditActor")
+  auditTargetLogs       AuditLog[]           @relation("AuditTargetUser")
   createdAt             DateTime             @default(now())
   updatedAt             DateTime             @updatedAt
 
@@ -117,6 +121,40 @@ model Attendance {
 
   @@unique([userId, date])
   @@index([date])
+  @@index([status])
+  @@index([userId, status])
+}
+
+model AttendancePolicy {
+  id                 String   @id @default(uuid())
+  key                String   @unique @default("DEFAULT")
+  timezone           String   @default("Asia/Kolkata")
+  workStartTime      String?
+  workEndTime        String?
+  gracePeriodMinutes Int      @default(15)
+  minFullDayMinutes  Int?
+  minHalfDayMinutes  Int      @default(240)
+  breakMinutes       Int      @default(0)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+}
+
+model AuditLog {
+  id           String   @id @default(uuid())
+  actorId      String?
+  actor        User?    @relation("AuditActor", fields: [actorId], references: [id], onDelete: SetNull)
+  targetUserId String?
+  targetUser   User?    @relation("AuditTargetUser", fields: [targetUserId], references: [id], onDelete: SetNull)
+  entityType   String
+  entityId     String?
+  action       String
+  metadata     Json?
+  createdAt    DateTime @default(now())
+
+  @@index([entityType, entityId])
+  @@index([actorId])
+  @@index([targetUserId])
+  @@index([createdAt])
 }
 
 model LeaveBalance {

@@ -21,6 +21,11 @@ const ROUTE_TITLES: Record<string, { title: string; subtitle: string }> = {
     title: "User Management",
     subtitle: "Invite HR and Employee accounts and manage access status.",
   },
+  "/admin/attendance": {
+    title: "Attendance Overview",
+    subtitle:
+      "Monitor organization-wide attendance, policy rules, and department metrics.",
+  },
 };
 
 export function AdminHeader({
