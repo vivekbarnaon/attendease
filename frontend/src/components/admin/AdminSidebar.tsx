@@ -30,7 +30,11 @@ const ADMIN_NAV_ITEMS: readonly SidebarNavItem[] = [
   { label: "Overview", href: "/admin", icon: LayoutDashboard },
   { label: "User Management", href: "/admin/users", icon: Users },
   { label: "Department Management", icon: Building2, comingSoon: true },
-  { label: "Attendance Overview", icon: CalendarCheck, comingSoon: true },
+  {
+    label: "Attendance Overview",
+    href: "/admin/attendance",
+    icon: CalendarCheck,
+  },
   { label: "Leave Overview", icon: CalendarClock, comingSoon: true },
   { label: "Reports & Analytics", icon: BarChart3, comingSoon: true },
   { label: "Audit Logs", icon: FileText, comingSoon: true },

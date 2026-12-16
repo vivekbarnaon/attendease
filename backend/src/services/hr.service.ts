@@ -1,14 +1,16 @@
 import { prisma } from "../config/prisma.js";
 import { safeUserSelect } from "../middleware/authenticate.js";
+import { getOrCreateAttendancePolicy } from "./attendance.service.js";
 import {
   addDaysUtc,
   formatDateOnlyIso,
-  getTodayDateOnly,
+  getDateOnlyInTimezone,
 } from "../utils/date.js";
 import type { ListHrEmployeesQueryInput } from "../validators/hr.validator.js";
 
 export async function getHrDashboard(hrUserId: string) {
-  const today = getTodayDateOnly();
+  const policy = await getOrCreateAttendancePolicy();
+  const today = getDateOnlyInTimezone(new Date(), policy.timezone);
   const sevenDaysAgo = addDaysUtc(today, -6);
 
   const [
@@ -33,7 +35,7 @@ export async function getHrDashboard(hrUserId: string) {
       where: {
         date: today,
         user: { role: "EMPLOYEE" },
-        status: { in: ["PRESENT", "HALF_DAY"] },
+        status: { in: ["PRESENT", "HALF_DAY", "LATE"] },
         checkIn: { not: null },
       },
       select: {
@@ -122,7 +124,7 @@ export async function getHrDashboard(hrUserId: string) {
       where: {
         date: { gte: sevenDaysAgo, lte: today },
         user: { role: "EMPLOYEE" },
-        status: { in: ["PRESENT", "HALF_DAY"] },
+        status: { in: ["PRESENT", "HALF_DAY", "LATE"] },
         checkIn: { not: null },
       },
       select: { date: true },

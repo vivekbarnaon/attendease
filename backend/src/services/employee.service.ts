@@ -1,10 +1,11 @@
 import { prisma } from "../config/prisma.js";
 import { safeUserSelect } from "../middleware/authenticate.js";
 import { AppError } from "../utils/AppError.js";
+import { getOrCreateAttendancePolicy } from "./attendance.service.js";
 import {
   addDaysUtc,
   formatDateOnlyIso,
-  getTodayDateOnly,
+  getDateOnlyInTimezone,
 } from "../utils/date.js";
 import type { UpdateEmployeeProfileInput } from "../validators/employee.validator.js";
 
@@ -31,7 +32,8 @@ function isWeekday(date: Date): boolean {
 }
 
 export async function getEmployeeDashboard(userId: string) {
-  const today = getTodayDateOnly();
+  const policy = await getOrCreateAttendancePolicy();
+  const today = getDateOnlyInTimezone(new Date(), policy.timezone);
   const { year, startOfMonth, startOfNextMonth } = getMonthRange(today);
 
   const [
@@ -103,7 +105,11 @@ export async function getEmployeeDashboard(userId: string) {
 
   for (const row of monthAttendance) {
     totalWorkingMinutesThisMonth += row.workingMinutes;
-    if (row.status === "PRESENT" || row.status === "HALF_DAY") {
+    if (
+      row.status === "PRESENT" ||
+      row.status === "HALF_DAY" ||
+      row.status === "LATE"
+    ) {
       presentSet.add(formatDateOnlyIso(row.date));
     }
   }
@@ -173,7 +179,8 @@ export async function getEmployeeDashboard(userId: string) {
 }
 
 export async function getEmployeeWorkingHours(userId: string) {
-  const today = getTodayDateOnly();
+  const policy = await getOrCreateAttendancePolicy();
+  const today = getDateOnlyInTimezone(new Date(), policy.timezone);
   const startOfWeek = getStartOfCurrentWeekMonday(today);
   const { startOfMonth, startOfNextMonth } = getMonthRange(today);
 
@@ -236,7 +243,10 @@ export async function getEmployeeWorkingHours(userId: string) {
       averageMinutesPerDay:
         completedCount > 0 ? Math.round(totalMinutes / completedCount) : 0,
     },
-    policyNote: WORKING_HOURS_POLICY_NOTE,
+    policyNote:
+      policy.breakMinutes > 0
+        ? `Calculated from server-recorded Check-In to Check-Out timestamps (${policy.breakMinutes}m break policy deducted, timezone: ${policy.timezone}).`
+        : `${WORKING_HOURS_POLICY_NOTE} (Timezone: ${policy.timezone})`,
     dailyRecords,
   };
 }

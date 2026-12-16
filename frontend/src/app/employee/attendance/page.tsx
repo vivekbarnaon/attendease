@@ -7,20 +7,19 @@ import {
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
+  Eye,
   Loader2,
   LogIn,
   LogOut,
   RotateCcw,
   X,
 } from "lucide-react";
+import { AttendanceDetailModal } from "@/components/attendance/AttendanceDetailModal";
+import { LiveDurationTicker } from "@/components/attendance/LiveDurationTicker";
 import { EmployeeShell } from "@/components/employee/EmployeeShell";
 import { AttendanceStatusBadge } from "@/components/hr/hr-badges";
 import { extractApiErrorMessage } from "@/lib/axios";
-import {
-  formatDurationMinutes,
-  formatShortDate,
-  formatTime,
-} from "@/lib/format";
+import { formatShortDate, formatTime } from "@/lib/format";
 import { getEmployeeAttendance } from "@/services/employee.service";
 import { checkInToday, checkOutToday } from "@/services/hr.service";
 import type { AttendanceStatus, MyAttendanceData } from "@/types/hr.types";
@@ -45,6 +44,7 @@ function EmployeeAttendanceContent() {
   const [reloadTick, setReloadTick] = useState(0);
 
   const [isMutating, setIsMutating] = useState(false);
+  const [selectedDetailId, setSelectedDetailId] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{
     type: "success" | "error";
     message: string;
@@ -180,8 +180,25 @@ function EmployeeAttendanceContent() {
               Check-In: <strong>{formatTime(todayRec?.checkIn)}</strong> ·
               Check-Out: <strong>{formatTime(todayRec?.checkOut)}</strong> ·
               Working Hours:{" "}
-              <strong>{formatDurationMinutes(todayRec?.workingMinutes)}</strong>
+              <strong>
+                <LiveDurationTicker
+                  checkIn={todayRec?.checkIn ?? null}
+                  checkOut={todayRec?.checkOut ?? null}
+                  workingMinutes={todayRec?.workingMinutes ?? 0}
+                />
+              </strong>
             </p>
+            {data?.policy && (
+              <p className="mt-1 text-xs text-muted">
+                Policy timezone: {data.policy.timezone}
+                {data.policy.workStartTime
+                  ? ` · Shift starts ${data.policy.workStartTime} (${data.policy.gracePeriodMinutes}m grace)`
+                  : ""}
+                {data.policy.breakMinutes > 0
+                  ? ` · ${data.policy.breakMinutes}m break deducted`
+                  : ""}
+              </p>
+            )}
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
@@ -279,9 +296,11 @@ function EmployeeAttendanceContent() {
             >
               <option value="">All Statuses</option>
               <option value="PRESENT">Present</option>
+              <option value="LATE">Late</option>
               <option value="HALF_DAY">Half Day</option>
               <option value="ABSENT">Absent</option>
               <option value="ON_LEAVE">On Leave</option>
+              <option value="PENDING">Pending</option>
             </select>
           </div>
         </div>
@@ -349,7 +368,8 @@ function EmployeeAttendanceContent() {
                     <th className="px-5 py-3.5">Check-In</th>
                     <th className="px-5 py-3.5">Check-Out</th>
                     <th className="px-5 py-3.5">Working Hours</th>
-                    <th className="px-5 py-3.5 text-right">Status</th>
+                    <th className="px-5 py-3.5">Status</th>
+                    <th className="px-5 py-3.5 text-right">Details</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border">
@@ -365,10 +385,24 @@ function EmployeeAttendanceContent() {
                         {formatTime(row.checkOut)}
                       </td>
                       <td className="px-5 py-3.5 text-xs font-semibold text-foreground">
-                        {formatDurationMinutes(row.workingMinutes)}
+                        <LiveDurationTicker
+                          checkIn={row.checkIn}
+                          checkOut={row.checkOut}
+                          workingMinutes={row.workingMinutes}
+                        />
+                      </td>
+                      <td className="px-5 py-3.5">
+                        <AttendanceStatusBadge status={row.status} />
                       </td>
                       <td className="px-5 py-3.5 text-right">
-                        <AttendanceStatusBadge status={row.status} />
+                        <button
+                          type="button"
+                          onClick={() => setSelectedDetailId(row.id)}
+                          className="inline-flex items-center gap-1 rounded-lg border border-border bg-surface px-2.5 py-1 text-xs font-medium text-foreground hover:bg-slate-50"
+                        >
+                          <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+                          View
+                        </button>
                       </td>
                     </tr>
                   ))}
@@ -411,6 +445,13 @@ function EmployeeAttendanceContent() {
           </div>
         )}
       </section>
+
+      {selectedDetailId && (
+        <AttendanceDetailModal
+          attendanceId={selectedDetailId}
+          onClose={() => setSelectedDetailId(null)}
+        />
+      )}
     </div>
   );
 }
