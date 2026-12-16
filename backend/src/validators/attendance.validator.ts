@@ -1,8 +1,18 @@
 import { z } from "zod";
 
 const dateOnlyRegex = /^\d{4}-\d{2}-\d{2}$/;
+const monthOnlyRegex = /^\d{4}-\d{2}$/;
 
 export const listMyAttendanceQuerySchema = z.object({
+  date: z
+    .string()
+    .regex(dateOnlyRegex, "Date must be in YYYY-MM-DD format.")
+    .optional(),
+  month: z
+    .string()
+    .regex(monthOnlyRegex, "Month must be in YYYY-MM format.")
+    .optional(),
+  status: z.enum(["PRESENT", "HALF_DAY", "ABSENT", "ON_LEAVE"]).optional(),
   page: z.coerce.number().int().positive().default(1),
   limit: z.coerce.number().int().min(1).max(50).default(15),
 });
