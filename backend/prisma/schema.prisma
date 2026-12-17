@@ -29,16 +29,11 @@ enum AttendanceStatus {
   PENDING
 }
 
-enum LeaveType {
-  ANNUAL
-  SICK
-  CASUAL
-}
-
 enum LeaveStatus {
   PENDING
   APPROVED
   REJECTED
+  CANCELLED
 }
 
 model Department {
@@ -71,6 +66,7 @@ model User {
   reviewedLeaveRequests LeaveRequest[]       @relation("LeaveReviewer")
   auditActorLogs        AuditLog[]           @relation("AuditActor")
   auditTargetLogs       AuditLog[]           @relation("AuditTargetUser")
+  notifications         Notification[]
   createdAt             DateTime             @default(now())
   updatedAt             DateTime             @updatedAt
 
@@ -157,28 +153,46 @@ model AuditLog {
   @@index([createdAt])
 }
 
-model LeaveBalance {
-  id          String   @id @default(uuid())
-  userId      String
-  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  year        Int
-  annualTotal Int      @default(18)
-  annualUsed  Int      @default(0)
-  sickTotal   Int      @default(10)
-  sickUsed    Int      @default(0)
-  casualTotal Int      @default(8)
-  casualUsed  Int      @default(0)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+model LeaveType {
+  id                   String         @id @default(uuid())
+  code                 String         @unique
+  name                 String         @unique
+  description          String?
+  defaultAllocation    Int            @default(0)
+  allowNegativeBalance Boolean        @default(false)
+  isActive             Boolean        @default(true)
+  leaveBalances        LeaveBalance[]
+  leaveRequests        LeaveRequest[]
+  createdAt            DateTime       @default(now())
+  updatedAt            DateTime       @updatedAt
 
-  @@unique([userId, year])
+  @@index([isActive])
+}
+
+model LeaveBalance {
+  id            String    @id @default(uuid())
+  userId        String
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  leaveTypeId   String
+  leaveType     LeaveType @relation(fields: [leaveTypeId], references: [id], onDelete: Cascade)
+  year          Int
+  allocatedDays Int       @default(0)
+  usedDays      Int       @default(0)
+  remainingDays Int       @default(0)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@unique([userId, leaveTypeId, year])
+  @@index([userId, year])
+  @@index([leaveTypeId])
 }
 
 model LeaveRequest {
   id              String      @id @default(uuid())
   userId          String
   user            User        @relation("UserLeaveRequests", fields: [userId], references: [id], onDelete: Cascade)
-  leaveType       LeaveType
+  leaveTypeId     String
+  leaveType       LeaveType   @relation(fields: [leaveTypeId], references: [id], onDelete: Restrict)
   startDate       DateTime    @db.Date
   endDate         DateTime    @db.Date
   totalDays       Int
@@ -188,9 +202,26 @@ model LeaveRequest {
   reviewedBy      User?       @relation("LeaveReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
   reviewedAt      DateTime?
   rejectionReason String?
+  cancelledAt     DateTime?
   createdAt       DateTime    @default(now())
   updatedAt       DateTime    @updatedAt
 
   @@index([userId, status])
+  @@index([leaveTypeId, status])
   @@index([status, startDate])
+}
+
+model Notification {
+  id         String   @id @default(uuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title      String
+  message    String
+  type       String
+  entityType String?
+  entityId   String?
+  isRead     Boolean  @default(false)
+  createdAt  DateTime @default(now())
+
+  @@index([userId, isRead, createdAt])
 }

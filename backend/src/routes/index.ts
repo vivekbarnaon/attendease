@@ -6,6 +6,7 @@ import employeeRouter from "./employee.routes.js";
 import healthRouter from "./health.routes.js";
 import hrRouter from "./hr.routes.js";
 import leaveRouter from "./leave.routes.js";
+import notificationRouter from "./notification.routes.js";
 
 const apiRouter = Router();
 
@@ -16,6 +17,7 @@ apiRouter.use("/hr", hrRouter);
 apiRouter.use("/employee", employeeRouter);
 apiRouter.use("/attendance", attendanceRouter);
 apiRouter.use("/leave", leaveRouter);
+apiRouter.use("/notifications", notificationRouter);
 
 // Future domain route modules will be mounted here:
 // /departments, /reports

@@ -2,6 +2,7 @@ import { prisma } from "../config/prisma.js";
 import { safeUserSelect } from "../middleware/authenticate.js";
 import { AppError } from "../utils/AppError.js";
 import { getOrCreateAttendancePolicy } from "./attendance.service.js";
+import { ensureUserYearBalances } from "./leave.service.js";
 import {
   addDaysUtc,
   formatDateOnlyIso,
@@ -76,14 +77,7 @@ export async function getEmployeeDashboard(userId: string) {
         endDate: true,
       },
     }),
-    prisma.leaveBalance.findUnique({
-      where: {
-        userId_year: {
-          userId,
-          year,
-        },
-      },
-    }),
+    ensureUserYearBalances(prisma, userId, year),
     prisma.attendance.findMany({
       where: { userId },
       orderBy: { date: "desc" },
@@ -91,6 +85,11 @@ export async function getEmployeeDashboard(userId: string) {
     }),
     prisma.leaveRequest.findMany({
       where: { userId },
+      include: {
+        leaveType: {
+          select: { id: true, code: true, name: true },
+        },
+      },
       orderBy: { createdAt: "desc" },
       take: 5,
     }),
@@ -145,15 +144,10 @@ export async function getEmployeeDashboard(userId: string) {
     absentDays += 1;
   }
 
-  const annualRemaining = leaveBalance
-    ? Math.max(0, leaveBalance.annualTotal - leaveBalance.annualUsed)
-    : 18;
-  const sickRemaining = leaveBalance
-    ? Math.max(0, leaveBalance.sickTotal - leaveBalance.sickUsed)
-    : 10;
-  const casualRemaining = leaveBalance
-    ? Math.max(0, leaveBalance.casualTotal - leaveBalance.casualUsed)
-    : 8;
+  const remainingLeaveBalance = leaveBalance.reduce((sum, item) => {
+    if (item.leaveType.allowNegativeBalance) return sum;
+    return sum + Math.max(0, item.remainingDays);
+  }, 0);
 
   const monthlyTrend = monthAttendance.map((row) => ({
     date: formatDateOnlyIso(row.date),
@@ -169,8 +163,7 @@ export async function getEmployeeDashboard(userId: string) {
       totalWorkingMinutesThisMonth,
       presentDays: presentSet.size,
       absentDays,
-      remainingLeaveBalance:
-        annualRemaining + sickRemaining + casualRemaining,
+      remainingLeaveBalance,
     },
     recentAttendance,
     recentLeaves,
