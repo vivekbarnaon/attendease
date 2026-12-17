@@ -49,7 +49,7 @@ app.use(cacheControlMiddleware);
 
 const apiRateLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  limit: 200,
+  limit: 50000,
   standardHeaders: true,
   legacyHeaders: false,
   message: {
