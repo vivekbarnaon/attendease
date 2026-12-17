@@ -2,6 +2,10 @@ import { env } from "../config/env.js";
 import { prisma } from "../config/prisma.js";
 import type { LeaveType, Prisma, Role } from "../generated/prisma/client.js";
 import { TtlCache } from "../utils/memoryCache.js";
+import {
+  invalidateEmployeeDashboardCache,
+  invalidateHrDashboardCache,
+} from "../utils/appCaches.js";
 import { getOrCreateAttendancePolicy } from "./attendance.service.js";
 import { recordAuditLog } from "./audit.service.js";
 import { dispatchWorkflowEmailsNonBlocking } from "./email.service.js";
@@ -309,6 +313,7 @@ export async function createLeaveTypePolicy(
   });
 
   invalidateLeaveTypesCache();
+  invalidateEmployeeDashboardCache();
   return createdLeaveType;
 }
 
@@ -436,6 +441,8 @@ export async function updateLeaveTypePolicy(
   });
 
   invalidateLeaveTypesCache();
+  invalidateHrDashboardCache();
+  invalidateEmployeeDashboardCache();
   return updatedLeaveType;
 }
 
@@ -691,6 +698,9 @@ export async function applyLeave(userId: string, input: ApplyLeaveInput) {
       actionUrl: `${env.FRONTEND_URL}/hr/leaves`,
     }))
   );
+
+  invalidateHrDashboardCache();
+  invalidateEmployeeDashboardCache(userId);
 
   return result.created;
 }
@@ -1143,6 +1153,9 @@ export async function approveLeaveRequest(
     },
   ]);
 
+  invalidateHrDashboardCache();
+  invalidateEmployeeDashboardCache(updatedRequest.userId);
+
   return updatedRequest;
 }
 
@@ -1276,6 +1289,9 @@ export async function rejectLeaveRequest(
       actionUrl: `${env.FRONTEND_URL}${targetPath}`,
     },
   ]);
+
+  invalidateHrDashboardCache();
+  invalidateEmployeeDashboardCache(updatedRequest.userId);
 
   return updatedRequest;
 }
@@ -1461,6 +1477,9 @@ export async function cancelLeaveRequest(actorId: string, leaveId: string) {
       actionUrl: `${env.FRONTEND_URL}/hr/leaves`,
     }))
   );
+
+  invalidateHrDashboardCache();
+  invalidateEmployeeDashboardCache(result.updatedRequest.userId);
 
   return result.updatedRequest;
 }

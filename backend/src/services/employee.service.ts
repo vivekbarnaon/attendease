@@ -4,6 +4,10 @@ import {
   safeUserSelect,
 } from "../middleware/authenticate.js";
 import { AppError } from "../utils/AppError.js";
+import {
+  employeeDashboardCache,
+  invalidateEmployeeDashboardCache,
+} from "../utils/appCaches.js";
 import { getOrCreateAttendancePolicy } from "./attendance.service.js";
 import { ensureUserYearBalances } from "./leave.service.js";
 import {
@@ -36,6 +40,17 @@ function isWeekday(date: Date): boolean {
 }
 
 export async function getEmployeeDashboard(userId: string) {
+  const cached = employeeDashboardCache.get(userId);
+  if (cached) {
+    return cached as Awaited<ReturnType<typeof loadEmployeeDashboard>>;
+  }
+
+  const data = await loadEmployeeDashboard(userId);
+  employeeDashboardCache.set(userId, data);
+  return data;
+}
+
+async function loadEmployeeDashboard(userId: string) {
   const policy = await getOrCreateAttendancePolicy();
   const today = getDateOnlyInTimezone(new Date(), policy.timezone);
   const { year, startOfMonth, startOfNextMonth } = getMonthRange(today);
@@ -260,6 +275,7 @@ export async function updateEmployeeProfile(
   });
 
   invalidateAuthUserCache(userId);
+  invalidateEmployeeDashboardCache(userId);
 
   return updatedUser;
 }

@@ -1,5 +1,6 @@
 import { prisma } from "../config/prisma.js";
 import { safeUserSelect } from "../middleware/authenticate.js";
+import { hrDashboardCache } from "../utils/appCaches.js";
 import { getOrCreateAttendancePolicy } from "./attendance.service.js";
 import {
   addDaysUtc,
@@ -9,6 +10,17 @@ import {
 import type { ListHrEmployeesQueryInput } from "../validators/hr.validator.js";
 
 export async function getHrDashboard(hrUserId: string) {
+  const cached = hrDashboardCache.get(hrUserId);
+  if (cached) {
+    return cached as Awaited<ReturnType<typeof loadHrDashboard>>;
+  }
+
+  const data = await loadHrDashboard(hrUserId);
+  hrDashboardCache.set(hrUserId, data);
+  return data;
+}
+
+async function loadHrDashboard(hrUserId: string) {
   const policy = await getOrCreateAttendancePolicy();
   const today = getDateOnlyInTimezone(new Date(), policy.timezone);
   const sevenDaysAgo = addDaysUtc(today, -6);

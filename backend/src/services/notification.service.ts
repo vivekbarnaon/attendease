@@ -2,6 +2,10 @@ import { prisma } from "../config/prisma.js";
 import type { Prisma } from "../generated/prisma/client.js";
 import type { NotificationType } from "../generated/prisma/enums.js";
 import { AppError } from "../utils/AppError.js";
+import {
+  invalidateUnreadNotificationsCache,
+  unreadNotificationsCache,
+} from "../utils/appCaches.js";
 
 type DbClient = Prisma.TransactionClient | typeof prisma;
 
@@ -35,6 +39,11 @@ export async function createNotifications(
     })),
     skipDuplicates: true,
   });
+
+  const uniqueUserIds = new Set(items.map((item) => item.userId));
+  for (const userId of uniqueUserIds) {
+    invalidateUnreadNotificationsCache(userId);
+  }
 }
 
 export interface ListNotificationsOptions {
@@ -82,11 +91,18 @@ export async function getMyNotifications(
 }
 
 export async function getUnreadNotificationCount(userId: string) {
+  const cached = unreadNotificationsCache.get(userId);
+  if (cached) {
+    return cached;
+  }
+
   const unreadCount = await prisma.notification.count({
     where: { userId, isRead: false },
   });
 
-  return { unreadCount };
+  const result = { unreadCount };
+  unreadNotificationsCache.set(userId, result);
+  return result;
 }
 
 export async function markNotificationAsRead(
@@ -109,13 +125,16 @@ export async function markNotificationAsRead(
     return existing;
   }
 
-  return prisma.notification.update({
+  const updated = await prisma.notification.update({
     where: { id: notificationId },
     data: {
       isRead: true,
       readAt: existing.readAt ?? new Date(),
     },
   });
+
+  invalidateUnreadNotificationsCache(userId);
+  return updated;
 }
 
 export async function markAllNotificationsAsRead(userId: string) {
@@ -128,6 +147,7 @@ export async function markAllNotificationsAsRead(userId: string) {
     },
   });
 
+  invalidateUnreadNotificationsCache(userId);
   return { updatedCount: result.count };
 }
 
@@ -151,4 +171,6 @@ export async function deleteUserNotification(
   await prisma.notification.delete({
     where: { id: notificationId },
   });
+
+  invalidateUnreadNotificationsCache(userId);
 }

@@ -1,11 +1,17 @@
 import { env } from "../config/env.js";
 import { prisma } from "../config/prisma.js";
+import { logger } from "../config/logger.js";
 import {
   invalidateAuthUserCache,
   safeUserSelect,
 } from "../middleware/authenticate.js";
 import type { SafeUser } from "../types/auth.types.js";
 import { AppError } from "../utils/AppError.js";
+import {
+  adminOverviewCache,
+  invalidateAdminOverviewCache,
+  invalidateHrDashboardCache,
+} from "../utils/appCaches.js";
 import {
   generateSecureToken,
   hashPassword,
@@ -169,21 +175,27 @@ export async function createInvitedUser(
 
   const inviteUrl = `${env.FRONTEND_URL}/accept-invitation?token=${rawToken}`;
 
-  try {
-    await sendInvitationEmail({
-      to: createdUser.email,
-      name: createdUser.name,
-      role: createdUser.role,
-      departmentName,
-      designation: input.designation,
-      inviteUrl,
-      expiresInHours: INVITATION_EXPIRY_HOURS,
-    });
-  } catch (error) {
-    // Compensating cleanup so failed SMTP delivery never leaves an uninvited user
-    await prisma.user.delete({ where: { id: createdUser.id } }).catch(() => {});
-    throw error;
-  }
+  invalidateAdminOverviewCache();
+  invalidateHrDashboardCache();
+
+  void sendInvitationEmail({
+    to: createdUser.email,
+    name: createdUser.name,
+    role: createdUser.role,
+    departmentName,
+    designation: input.designation,
+    inviteUrl,
+    expiresInHours: INVITATION_EXPIRY_HOURS,
+  }).catch((error: unknown) => {
+    logger.error(
+      {
+        err: error,
+        userId: createdUser.id,
+        email: createdUser.email,
+      },
+      "Failed to deliver invitation email asynchronously"
+    );
+  });
 
   return createdUser;
 }
@@ -277,6 +289,8 @@ export async function acceptInvitation(
   });
 
   invalidateAuthUserCache(invitation.userId);
+  invalidateAdminOverviewCache();
+  invalidateHrDashboardCache();
 
   dispatchWorkflowEmailsNonBlocking([
     {
@@ -407,6 +421,8 @@ export async function updateUserStatus(
   });
 
   invalidateAuthUserCache(targetUserId);
+  invalidateAdminOverviewCache();
+  invalidateHrDashboardCache();
 
   dispatchWorkflowEmailsNonBlocking([
     {
@@ -439,6 +455,17 @@ export async function updateUserStatus(
 }
 
 export async function getAdminOverview() {
+  const cached = adminOverviewCache.get("overview");
+  if (cached) {
+    return cached as Awaited<ReturnType<typeof loadAdminOverview>>;
+  }
+
+  const data = await loadAdminOverview();
+  adminOverviewCache.set("overview", data);
+  return data;
+}
+
+async function loadAdminOverview() {
   const [
     totalEmployees,
     totalHr,

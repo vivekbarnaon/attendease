@@ -1,0 +1,1482 @@
+apiVersion: dashboard.grafana.app/v2
+kind: Dashboard
+metadata:
+  name: f2af8920-bff6-45a3-9173-8c681a405e66
+spec:
+  annotations:
+    - kind: AnnotationQuery
+      spec:
+        builtIn: true
+        enable: true
+        hide: false
+        iconColor: rgba(0, 211, 255, 1)
+        name: Annotations & Alerts
+        query:
+          datasource:
+            name: grafana
+          group: grafana
+          kind: DataQuery
+          spec:
+            limit: 100
+            matchAny: false
+            tags:
+              - nodejs
+            type: tags
+          version: v0
+    - kind: AnnotationQuery
+      spec:
+        enable: true
+        hide: false
+        iconColor: red
+        legacyOptions:
+          expr: '{instance=~".*/(${app:regex}).*:.*"} |= `"level":` | json level, msg, service | __error__="" | level != "" | level >= 40'
+          instant: false
+          tagKeys: service
+          textFormat: '{{msg}}'
+        name: warnings
+        query:
+          datasource:
+            name: cg7hekrpu6qyoa
+          group: loki
+          kind: DataQuery
+          spec: {}
+          version: v0
+  cursorSync: Crosshair
+  description: AttendEase Node.js Prometheus and Loki client metrics
+  editable: true
+  elements:
+    panel-10:
+      kind: Panel
+      spec:
+        data:
+          kind: QueryGroup
+          spec:
+            queries:
+              - kind: PanelQuery
+                spec:
+                  hidden: false
+                  query:
+                    datasource:
+                      name: PBFA97CFB590B2093
+                    group: prometheus
+                    kind: DataQuery
+                    spec:
+                      editorMode: code
+                      expr: max by (app_kubernetes_io_name, space) (attendease_nodejs_heap_space_size_total_bytes{app_kubernetes_io_name=~"$app"})
+                      legendFormat: '{{app_kubernetes_io_name}} {{space}}'
+                      range: true
+                    version: v0
+                  refId: A
+            queryOptions: {}
+            transformations: []
+        description: ''
+        id: 10
+        links: []
+        title: Heap Total Detail
+        vizConfig:
+          group: timeseries
+          kind: VizConfig
+          spec:
+            fieldConfig:
+              defaults:
+                color:
+                  mode: palette-classic
+                custom:
+                  axisBorderShow: false
+                  axisCenteredZero: false
+                  axisColorMode: text
+                  axisLabel: ''
+                  axisPlacement: auto
+                  barAlignment: 0
+                  barWidthFactor: 0.6
+                  drawStyle: line
+                  fillOpacity: 10
+                  gradientMode: none
+                  hideFrom:
+                    legend: false
+                    tooltip: false
+                    viz: false
+                  insertNulls: false
+                  lineInterpolation: linear
+                  lineWidth: 1
+                  pointSize: 5
+                  scaleDistribution:
+                    type: linear
+                  showPoints: never
+                  showValues: false
+                  spanNulls: false
+                  stacking:
+                    group: A
+                    mode: none
+                  thresholdsStyle:
+                    mode: 'off'
+                min: 0
+                thresholds:
+                  mode: absolute
+                  steps:
+                    - color: green
+                      value: 0
+                unit: bytes
+              overrides: []
+            options:
+              legend:
+                calcs:
+                  - mean
+                  - lastNotNull
+                  - max
+                displayMode: table
+                placement: bottom
+                showLegend: true
+              tooltip:
+                hideZeros: false
+                mode: multi
+                sort: desc
+          version: ''
+    panel-11:
+      kind: Panel
+      spec:
+        data:
+          kind: QueryGroup
+          spec:
+            queries:
+              - kind: PanelQuery
+                spec:
+                  hidden: false
+                  query:
+                    datasource:
+                      name: PBFA97CFB590B2093
+                    group: prometheus
+                    kind: DataQuery
+                    spec:
+                      editorMode: code
+                      expr: max by (app_kubernetes_io_name, space) (attendease_nodejs_heap_space_size_used_bytes{app_kubernetes_io_name=~"$app"})
+                      legendFormat: '{{app_kubernetes_io_name}} {{space}}'
+                      range: true
+                    version: v0
+                  refId: A
+            queryOptions: {}
+            transformations: []
+        description: ''
+        id: 11
+        links: []
+        title: Heap Used Detail
+        vizConfig:
+          group: timeseries
+          kind: VizConfig
+          spec:
+            fieldConfig:
+              defaults:
+                color:
+                  mode: palette-classic
+                custom:
+                  axisBorderShow: false
+                  axisCenteredZero: false
+                  axisColorMode: text
+                  axisLabel: ''
+                  axisPlacement: auto
+                  barAlignment: 0
+                  barWidthFactor: 0.6
+                  drawStyle: line
+                  fillOpacity: 10
+                  gradientMode: none
+                  hideFrom:
+                    legend: false
+                    tooltip: false
+                    viz: false
+                  insertNulls: false
+                  lineInterpolation: linear
+                  lineWidth: 1
+                  pointSize: 5
+                  scaleDistribution:
+                    type: linear
+                  showPoints: never
+                  showValues: false
+                  spanNulls: false
+                  stacking:
+                    group: A
+                    mode: none
+                  thresholdsStyle:
+                    mode: 'off'
+                min: 0
+                thresholds:
+                  mode: absolute
+                  steps:
+                    - color: green
+                      value: 0
+                unit: bytes
+              overrides: []
+            options:
+              legend:
+                calcs:
+                  - mean
+                  - lastNotNull
+                  - max
+                displayMode: table
+                placement: bottom
+                showLegend: true
+              tooltip:
+                hideZeros: false
+                mode: multi
+                sort: desc
+          version: ''
+    panel-12:
+      kind: Panel
+      spec:
+        data:
+          kind: QueryGroup
+          spec:
+            queries:
+              - kind: PanelQuery
+                spec:
+                  hidden: false
+                  query:
+                    datasource:
+                      name: PBFA97CFB590B2093
+                    group: prometheus
+                    kind: DataQuery
+                    spec:
+                      editorMode: code
+                      expr: max by (app_kubernetes_io_name, space) (attendease_nodejs_heap_space_size_available_bytes{app_kubernetes_io_name=~"$app"})
+                      legendFormat: '{{app_kubernetes_io_name}} {{space}}'
+                      range: true
+                    version: v0
+                  refId: A
+            queryOptions: {}
+            transformations: []
+        description: ''
+        id: 12
+        links: []
+        title: Heap Available Detail
+        vizConfig:
+          group: timeseries
+          kind: VizConfig
+          spec:
+            fieldConfig:
+              defaults:
+                color:
+                  mode: palette-classic
+                custom:
+                  axisBorderShow: false
+                  axisCenteredZero: false
+                  axisColorMode: text
+                  axisLabel: ''
+                  axisPlacement: auto
+                  barAlignment: 0
+                  barWidthFactor: 0.6
+                  drawStyle: line
+                  fillOpacity: 10
+                  gradientMode: none
+                  hideFrom:
+                    legend: false
+                    tooltip: false
+                    viz: false
+                  insertNulls: false
+                  lineInterpolation: linear
+                  lineWidth: 1
+                  pointSize: 5
+                  scaleDistribution:
+                    type: linear
+                  showPoints: never
+                  showValues: false
+                  spanNulls: false
+                  stacking:
+                    group: A
+                    mode: none
+                  thresholdsStyle:
+                    mode: 'off'
+                min: 0
+                thresholds:
+                  mode: absolute
+                  steps:
+                    - color: green
+                      value: 0
+                unit: bytes
+              overrides: []
+            options:
+              legend:
+                calcs:
+                  - mean
+                  - lastNotNull
+                  - max
+                displayMode: table
+                placement: bottom
+                showLegend: true
+              tooltip:
+                hideZeros: false
+                mode: multi
+                sort: desc
+          version: ''
+    panel-14:
+      kind: Panel
+      spec:
+        data:
+          kind: QueryGroup
+          spec:
+            queries:
+              - kind: PanelQuery
+                spec:
+                  hidden: false
+                  query:
+                    datasource:
+                      name: cg7hekrpu6qyoa
+                    group: loki
+                    kind: DataQuery
+                    spec:
+                      editorMode: code
+                      expr: sum by (service, method) (count_over_time({instance=~".*/(${app:regex}).*:.*"} |= `"req":` | json service="service", method="req.method", url="req.url" | __error__="" | url!="/metrics" | url!="/api/health" | method!="" [$__range]))
+                      legendFormat: '{{service}} {{method}}'
+                      queryType: instant
+                    version: v0
+                  refId: A
+            queryOptions: {}
+            transformations:
+              - group: organize
+                kind: Transformation
+                spec:
+                  options:
+                    excludeByName:
+                      Time: true
+                    includeByName: {}
+                    indexByName: {}
+                    renameByName: {}
+        description: ''
+        id: 14
+        links: []
+        title: Request Method
+        vizConfig:
+          group: piechart
+          kind: VizConfig
+          spec:
+            fieldConfig:
+              defaults:
+                color:
+                  fixedColor: '#73BF69'
+                  mode: palette-classic
+                custom:
+                  hideFrom:
+                    legend: false
+                    tooltip: false
+                    viz: false
+              overrides: []
+            options:
+              displayLabels:
+                - percent
+              legend:
+                displayMode: table
+                overflow: ellipsis
+                placement: bottom
+                showLegend: true
+                values:
+                  - percent
+                  - value
+              pieType: pie
+              reduceOptions:
+                calcs:
+                  - lastNotNull
+                fields: ''
+                values: true
+              sort: desc
+              tooltip:
+                hideZeros: false
+                mode: multi
+                sort: none
+          version: 13.4.0
+    panel-15:
+      kind: Panel
+      spec:
+        data:
+          kind: QueryGroup
+          spec:
+            queries:
+              - kind: PanelQuery
+                spec:
+                  hidden: false
+                  query:
+                    datasource:
+                      name: cg7hekrpu6qyoa
+                    group: loki
+                    kind: DataQuery
+                    spec:
+                      editorMode: code
+                      expr: sum by (service, status) (count_over_time({instance=~".*/(${app:regex}).*:.*"} |= `"req":` | json service="service", status="res.statusCode", url="req.url" | __error__="" | url!="/metrics" | url!="/api/health" | status!="" [$__range]))
+                      legendFormat: '{{service}} {{status}}'
+                      queryType: instant
+                    version: v0
+                  refId: A
+            queryOptions: {}
+            transformations:
+              - group: organize
+                kind: Transformation
+                spec:
+                  options:
+                    excludeByName:
+                      Time: true
+                    includeByName: {}
+                    indexByName: {}
+                    renameByName: {}
+        description: ''
+        id: 15
+        links: []
+        title: Response Status Code
+        vizConfig:
+          group: piechart
+          kind: VizConfig
+          spec:
+            fieldConfig:
+              defaults:
+                color:
+                  fixedColor: '#73BF69'
+                  mode: palette-classic
+                custom:
+                  hideFrom:
+                    legend: false
+                    tooltip: false
+                    viz: false
+              overrides: []
+            options:
+              displayLabels:
+                - percent
+              legend:
+                displayMode: table
+                overflow: ellipsis
+                placement: bottom
+                showLegend: true
+                values:
+                  - percent
+                  - value
+              pieType: pie
+              reduceOptions:
+                calcs:
+                  - lastNotNull
+                fields: ''
+                values: true
+              sort: desc
+              tooltip:
+                hideZeros: false
+                mode: multi
+                sort: none
+          version: 13.4.0
+    panel-16:
+      kind: Panel
+      spec:
+        data:
+          kind: QueryGroup
+          spec:
+            queries:
+              - kind: PanelQuery
+                spec:
+                  hidden: false
+                  query:
+                    datasource:
+                      name: PBFA97CFB590B2093
+                    group: prometheus
+                    kind: DataQuery
+                    spec:
+                      editorMode: code
+                      expr: sum by (cache, result) (increase(attendease_cache_operations_total{app_kubernetes_io_name=~"$app"}[$__range]))
+                      format: time_series
+                      instant: true
+                      legendFormat: '{{cache}} - {{result}}'
+                      range: false
+                    version: v0
+                  refId: A
+            queryOptions: {}
+            transformations:
+              - group: organize
+                kind: Transformation
+                spec:
+                  options:
+                    excludeByName:
+                      Time: true
+                    includeByName: {}
+                    indexByName: {}
+                    renameByName: {}
+        description: 'In-memory TTL cache hit/miss/invalidation counts from /metrics'
+        id: 16
+        links: []
+        title: Cache Hit/Miss
+        vizConfig:
+          group: piechart
+          kind: VizConfig
+          spec:
+            fieldConfig:
+              defaults:
+                color:
+                  fixedColor: '#73BF69'
+                  mode: palette-classic
+                custom:
+                  hideFrom:
+                    legend: false
+                    tooltip: false
+                    viz: false
+              overrides: []
+            options:
+              displayLabels:
+                - percent
+              legend:
+                displayMode: table
+                overflow: ellipsis
+                placement: bottom
+                showLegend: true
+                values:
+                  - percent
+                  - value
+              pieType: pie
+              reduceOptions:
+                calcs:
+                  - lastNotNull
+                fields: ''
+                values: true
+              sort: desc
+              tooltip:
+                hideZeros: false
+                mode: multi
+                sort: none
+          version: 13.4.0
+    panel-19:
+      kind: Panel
+      spec:
+        data:
+          kind: QueryGroup
+          spec:
+            queries:
+              - kind: PanelQuery
+                spec:
+                  hidden: false
+                  query:
+                    datasource:
+                      name: cg7hekrpu6qyoa
+                    group: loki
+                    kind: DataQuery
+                    spec:
+                      editorMode: code
+                      expr: topk(100, avg_over_time({instance=~".*/(${app:regex}).*:.*"} |= `"responseTime":` | json service="service", url="req.url", responseTime | __error__="" | url!="" | url!="/metrics" | url!="/api/health" | unwrap responseTime | __error__="" [$__range]) by (service, url))
+                      legendFormat: __auto
+                      queryType: instant
+                    version: v0
+                  refId: A
+            queryOptions: {}
+            transformations:
+              - group: labelsToFields
+                kind: Transformation
+                spec:
+                  options:
+                    mode: columns
+              - group: merge
+                kind: Transformation
+                spec:
+                  options: {}
+              - group: organize
+                kind: Transformation
+                spec:
+                  options:
+                    excludeByName:
+                      Time: true
+                    includeByName: {}
+                    indexByName:
+                      'Value #A': 2
+                      service: 0
+                      url: 1
+                    renameByName:
+                      'Value #A': Mean response time
+                      service: App
+                      url: URL
+        description: Mean response time per URL over the selected range.
+        id: 19
+        links: []
+        title: Slowest Requests
+        vizConfig:
+          group: table
+          kind: VizConfig
+          spec:
+            fieldConfig:
+              defaults:
+                color:
+                  mode: thresholds
+                custom:
+                  align: auto
+                  cellOptions:
+                    type: auto
+                  filterable: true
+                  footer:
+                    reducers: []
+                  inspect: false
+                  minWidth: 50
+                thresholds:
+                  mode: absolute
+                  steps:
+                    - color: green
+                      value: 0
+              overrides:
+                - matcher:
+                    id: byName
+                    options: App
+                  properties:
+                    - id: custom.width
+                      value: 160
+                - matcher:
+                    id: byName
+                    options: Mean response time
+                  properties:
+                    - id: unit
+                      value: ms
+                    - id: decimals
+                      value: 1
+                    - id: custom.width
+                      value: 180
+                    - id: custom.align
+                      value: right
+            options:
+              cellHeight: sm
+              enablePagination: false
+              showHeader: true
+              showRowNumbers: false
+              sortBy:
+                - desc: true
+                  displayName: Mean response time
+              zebraStriping: false
+          version: 13.4.0
+    panel-2:
+      kind: Panel
+      spec:
+        data:
+          kind: QueryGroup
+          spec:
+            queries:
+              - kind: PanelQuery
+                spec:
+                  hidden: false
+                  query:
+                    datasource:
+                      name: PBFA97CFB590B2093
+                    group: prometheus
+                    kind: DataQuery
+                    spec:
+                      editorMode: code
+                      exemplar: false
+                      expr: group by (app_kubernetes_io_name, version) (attendease_nodejs_version_info{app_kubernetes_io_name=~"$app"})
+                      format: table
+                      instant: true
+                      legendFormat: __auto
+                      range: false
+                    version: v0
+                  refId: A
+            queryOptions: {}
+            transformations:
+              - group: organize
+                kind: Transformation
+                spec:
+                  options:
+                    excludeByName:
+                      Time: true
+                      Value: true
+                    includeByName: {}
+                    indexByName:
+                      app_kubernetes_io_name: 0
+                      version: 1
+                    renameByName:
+                      app_kubernetes_io_name: App
+                      version: Version
+        description: Node.js version each app runs now.
+        id: 2
+        links: []
+        title: Node.js Version
+        vizConfig:
+          group: table
+          kind: VizConfig
+          spec:
+            fieldConfig:
+              defaults:
+                custom:
+                  align: auto
+                  cellOptions:
+                    type: auto
+                  footer:
+                    reducers: []
+                  inspect: false
+                thresholds:
+                  mode: absolute
+                  steps:
+                    - color: green
+                      value: 0
+              overrides: []
+            options:
+              cellHeight: sm
+              showHeader: true
+              showRowNumbers: false
+              zebraStriping: false
+          version: 13.4.0
+    panel-24:
+      kind: Panel
+      spec:
+        data:
+          kind: QueryGroup
+          spec:
+            queries:
+              - kind: PanelQuery
+                spec:
+                  hidden: false
+                  query:
+                    datasource:
+                      name: PBFA97CFB590B2093
+                    group: prometheus
+                    kind: DataQuery
+                    spec:
+                      editorMode: code
+                      expr: max by (app_kubernetes_io_name) (attendease_nodejs_eventloop_lag_mean_seconds{app_kubernetes_io_name=~"$app"})
+                      legendFormat: '{{app_kubernetes_io_name}}'
+                      range: true
+                    version: v0
+                  refId: A
+            queryOptions: {}
+            transformations: []
+        description: Mean Node.js event loop lag in seconds.
+        id: 24
+        links: []
+        title: Event Loop Lag Mean
+        vizConfig:
+          group: timeseries
+          kind: VizConfig
+          spec:
+            fieldConfig:
+              defaults:
+                color:
+                  mode: palette-classic
+                custom:
+                  axisBorderShow: false
+                  axisCenteredZero: false
+                  axisColorMode: text
+                  axisLabel: ''
+                  axisPlacement: auto
+                  barAlignment: 0
+                  barWidthFactor: 0.6
+                  drawStyle: line
+                  fillOpacity: 10
+                  gradientMode: none
+                  hideFrom:
+                    legend: false
+                    tooltip: false
+                    viz: false
+                  insertNulls: false
+                  lineInterpolation: linear
+                  lineWidth: 1
+                  pointSize: 5
+                  scaleDistribution:
+                    type: linear
+                  showPoints: never
+                  showValues: false
+                  spanNulls: false
+                  stacking:
+                    group: A
+                    mode: none
+                  thresholdsStyle:
+                    mode: 'off'
+                min: 0
+                thresholds:
+                  mode: absolute
+                  steps:
+                    - color: green
+                      value: 0
+                unit: s
+              overrides: []
+            options:
+              legend:
+                calcs:
+                  - mean
+                  - lastNotNull
+                  - max
+                displayMode: table
+                placement: bottom
+                showLegend: true
+              tooltip:
+                hideZeros: false
+                mode: multi
+                sort: desc
+          version: 13.4.0
+    panel-4:
+      kind: Panel
+      spec:
+        data:
+          kind: QueryGroup
+          spec:
+            queries:
+              - kind: PanelQuery
+                spec:
+                  hidden: false
+                  query:
+                    datasource:
+                      name: PBFA97CFB590B2093
+                    group: prometheus
+                    kind: DataQuery
+                    spec:
+                      editorMode: code
+                      expr: |-
+                        sum by (app_kubernetes_io_name) (changes(attendease_process_start_time_seconds{app_kubernetes_io_name=~"$app"}[$__range]))
+                        + count by (app_kubernetes_io_name) (last_over_time(attendease_process_start_time_seconds{app_kubernetes_io_name=~"$app"}[$__range]))
+                        - count by (app_kubernetes_io_name) (attendease_process_start_time_seconds{app_kubernetes_io_name=~"$app"})
+                      format: time_series
+                      instant: true
+                      legendFormat: '{{app_kubernetes_io_name}}'
+                      range: false
+                    version: v0
+                  refId: A
+            queryOptions: {}
+            transformations: []
+        description: Container restarts plus replaced pods within the selected time range.
+        id: 4
+        links: []
+        title: Process Restarts
+        vizConfig:
+          group: bargauge
+          kind: VizConfig
+          spec:
+            fieldConfig:
+              defaults:
+                color:
+                  mode: thresholds
+                decimals: 0
+                min: 0
+                thresholds:
+                  mode: absolute
+                  steps:
+                    - color: green
+                      value: 0
+                    - color: orange
+                      value: 2
+                    - color: red
+                      value: 4
+              overrides: []
+            options:
+              displayMode: gradient
+              legend:
+                calcs: []
+                displayMode: list
+                placement: bottom
+                showLegend: false
+              maxVizHeight: 300
+              minVizHeight: 10
+              minVizWidth: 0
+              namePlacement: auto
+              orientation: horizontal
+              reduceOptions:
+                calcs:
+                  - lastNotNull
+                fields: ''
+                values: false
+              showUnfilled: true
+              sizing: auto
+              textMode: auto
+              valueMode: color
+          version: 13.4.0
+    panel-6:
+      kind: Panel
+      spec:
+        data:
+          kind: QueryGroup
+          spec:
+            queries:
+              - kind: PanelQuery
+                spec:
+                  hidden: false
+                  query:
+                    datasource:
+                      name: PBFA97CFB590B2093
+                    group: prometheus
+                    kind: DataQuery
+                    spec:
+                      editorMode: code
+                      expr: max by (app_kubernetes_io_name) (rate(attendease_process_cpu_user_seconds_total{app_kubernetes_io_name=~"$app"}[5m])) * 100
+                      legendFormat: '{{app_kubernetes_io_name}}'
+                      range: true
+                    version: v0
+                  refId: A
+            queryOptions: {}
+            transformations: []
+        description: User CPU per app as a percentage of one core.
+        id: 6
+        links: []
+        title: Process User CPU
+        vizConfig:
+          group: timeseries
+          kind: VizConfig
+          spec:
+            fieldConfig:
+              defaults:
+                color:
+                  mode: palette-classic
+                custom:
+                  axisBorderShow: false
+                  axisCenteredZero: false
+                  axisColorMode: text
+                  axisLabel: ''
+                  axisPlacement: auto
+                  barAlignment: 0
+                  barWidthFactor: 0.6
+                  drawStyle: line
+                  fillOpacity: 10
+                  gradientMode: none
+                  hideFrom:
+                    legend: false
+                    tooltip: false
+                    viz: false
+                  insertNulls: false
+                  lineInterpolation: linear
+                  lineWidth: 1
+                  pointSize: 5
+                  scaleDistribution:
+                    type: linear
+                  showPoints: never
+                  showValues: false
+                  spanNulls: false
+                  stacking:
+                    group: A
+                    mode: none
+                  thresholdsStyle:
+                    mode: 'off'
+                min: 0
+                thresholds:
+                  mode: absolute
+                  steps:
+                    - color: green
+                      value: 0
+                unit: percent
+              overrides: []
+            options:
+              legend:
+                calcs:
+                  - mean
+                  - lastNotNull
+                  - max
+                displayMode: table
+                placement: bottom
+                showLegend: true
+              tooltip:
+                hideZeros: false
+                mode: multi
+                sort: desc
+          version: 13.4.0
+    panel-7:
+      kind: Panel
+      spec:
+        data:
+          kind: QueryGroup
+          spec:
+            queries:
+              - kind: PanelQuery
+                spec:
+                  hidden: false
+                  query:
+                    datasource:
+                      name: PBFA97CFB590B2093
+                    group: prometheus
+                    kind: DataQuery
+                    spec:
+                      editorMode: code
+                      expr: max by (app_kubernetes_io_name) (attendease_nodejs_heap_size_total_bytes{app_kubernetes_io_name=~"$app"})
+                      legendFormat: '{{app_kubernetes_io_name}} heap total'
+                      range: true
+                    version: v0
+                  refId: A
+              - kind: PanelQuery
+                spec:
+                  hidden: false
+                  query:
+                    datasource:
+                      name: PBFA97CFB590B2093
+                    group: prometheus
+                    kind: DataQuery
+                    spec:
+                      editorMode: code
+                      expr: max by (app_kubernetes_io_name) (attendease_nodejs_heap_size_used_bytes{app_kubernetes_io_name=~"$app"})
+                      legendFormat: '{{app_kubernetes_io_name}} heap used'
+                      range: true
+                    version: v0
+                  refId: B
+              - kind: PanelQuery
+                spec:
+                  hidden: false
+                  query:
+                    datasource:
+                      name: PBFA97CFB590B2093
+                    group: prometheus
+                    kind: DataQuery
+                    spec:
+                      editorMode: code
+                      expr: max by (app_kubernetes_io_name) (attendease_nodejs_external_memory_bytes{app_kubernetes_io_name=~"$app"})
+                      legendFormat: '{{app_kubernetes_io_name}} external'
+                      range: true
+                    version: v0
+                  refId: C
+            queryOptions: {}
+            transformations: []
+        description: V8 heap and external memory per app.
+        id: 7
+        links: []
+        title: Heap and External Memory
+        vizConfig:
+          group: timeseries
+          kind: VizConfig
+          spec:
+            fieldConfig:
+              defaults:
+                color:
+                  mode: palette-classic
+                custom:
+                  axisBorderShow: false
+                  axisCenteredZero: false
+                  axisColorMode: text
+                  axisLabel: ''
+                  axisPlacement: auto
+                  barAlignment: 0
+                  barWidthFactor: 0.6
+                  drawStyle: line
+                  fillOpacity: 10
+                  gradientMode: none
+                  hideFrom:
+                    legend: false
+                    tooltip: false
+                    viz: false
+                  insertNulls: false
+                  lineInterpolation: linear
+                  lineWidth: 1
+                  pointSize: 5
+                  scaleDistribution:
+                    type: linear
+                  showPoints: never
+                  showValues: false
+                  spanNulls: false
+                  stacking:
+                    group: A
+                    mode: none
+                  thresholdsStyle:
+                    mode: 'off'
+                min: 0
+                thresholds:
+                  mode: absolute
+                  steps:
+                    - color: green
+                      value: 0
+                unit: bytes
+              overrides: []
+            options:
+              legend:
+                calcs:
+                  - mean
+                  - lastNotNull
+                  - max
+                displayMode: table
+                placement: right
+                showLegend: true
+              tooltip:
+                hideZeros: false
+                mode: multi
+                sort: desc
+          version: 13.4.0
+    panel-8:
+      kind: Panel
+      spec:
+        data:
+          kind: QueryGroup
+          spec:
+            queries:
+              - kind: PanelQuery
+                spec:
+                  hidden: false
+                  query:
+                    datasource:
+                      name: PBFA97CFB590B2093
+                    group: prometheus
+                    kind: DataQuery
+                    spec:
+                      editorMode: code
+                      expr: max by (app_kubernetes_io_name) (attendease_nodejs_eventloop_lag_p99_seconds{app_kubernetes_io_name=~"$app"})
+                      legendFormat: '{{app_kubernetes_io_name}}'
+                      range: true
+                    version: v0
+                  refId: A
+            queryOptions: {}
+            transformations: []
+        description: ''
+        id: 8
+        links: []
+        title: Event Loop Lag p99
+        vizConfig:
+          group: timeseries
+          kind: VizConfig
+          spec:
+            fieldConfig:
+              defaults:
+                color:
+                  mode: palette-classic
+                custom:
+                  axisBorderShow: false
+                  axisCenteredZero: false
+                  axisColorMode: text
+                  axisLabel: ''
+                  axisPlacement: auto
+                  barAlignment: 0
+                  barWidthFactor: 0.6
+                  drawStyle: line
+                  fillOpacity: 10
+                  gradientMode: none
+                  hideFrom:
+                    legend: false
+                    tooltip: false
+                    viz: false
+                  insertNulls: false
+                  lineInterpolation: linear
+                  lineWidth: 1
+                  pointSize: 5
+                  scaleDistribution:
+                    type: linear
+                  showPoints: never
+                  showValues: false
+                  spanNulls: false
+                  stacking:
+                    group: A
+                    mode: none
+                  thresholdsStyle:
+                    mode: 'off'
+                min: 0
+                thresholds:
+                  mode: absolute
+                  steps:
+                    - color: green
+                      value: 0
+                unit: s
+              overrides: []
+            options:
+              legend:
+                calcs:
+                  - mean
+                  - lastNotNull
+                  - max
+                displayMode: table
+                placement: bottom
+                showLegend: true
+              tooltip:
+                hideZeros: false
+                mode: multi
+                sort: desc
+          version: 13.4.0
+    panel-9:
+      kind: Panel
+      spec:
+        data:
+          kind: QueryGroup
+          spec:
+            queries:
+              - kind: PanelQuery
+                spec:
+                  hidden: false
+                  query:
+                    datasource:
+                      name: PBFA97CFB590B2093
+                    group: prometheus
+                    kind: DataQuery
+                    spec:
+                      editorMode: code
+                      expr: max by (app_kubernetes_io_name) (attendease_nodejs_active_handles_total{app_kubernetes_io_name=~"$app"})
+                      legendFormat: '{{app_kubernetes_io_name}} handles'
+                      range: true
+                    version: v0
+                  refId: A
+              - kind: PanelQuery
+                spec:
+                  hidden: false
+                  query:
+                    datasource:
+                      name: PBFA97CFB590B2093
+                    group: prometheus
+                    kind: DataQuery
+                    spec:
+                      editorMode: code
+                      expr: max by (app_kubernetes_io_name) (attendease_nodejs_active_requests_total{app_kubernetes_io_name=~"$app"})
+                      legendFormat: '{{app_kubernetes_io_name}} requests'
+                      range: true
+                    version: v0
+                  refId: B
+            queryOptions: {}
+            transformations: []
+        description: ''
+        id: 9
+        links: []
+        title: Active Handles and Requests
+        vizConfig:
+          group: timeseries
+          kind: VizConfig
+          spec:
+            fieldConfig:
+              defaults:
+                color:
+                  mode: palette-classic
+                custom:
+                  axisBorderShow: false
+                  axisCenteredZero: false
+                  axisColorMode: text
+                  axisLabel: ''
+                  axisPlacement: auto
+                  barAlignment: 0
+                  barWidthFactor: 0.6
+                  drawStyle: line
+                  fillOpacity: 10
+                  gradientMode: none
+                  hideFrom:
+                    legend: false
+                    tooltip: false
+                    viz: false
+                  insertNulls: false
+                  lineInterpolation: linear
+                  lineWidth: 1
+                  pointSize: 5
+                  scaleDistribution:
+                    type: linear
+                  showPoints: never
+                  showValues: false
+                  spanNulls: false
+                  stacking:
+                    group: A
+                    mode: none
+                  thresholdsStyle:
+                    mode: 'off'
+                min: 0
+                thresholds:
+                  mode: absolute
+                  steps:
+                    - color: green
+                      value: 0
+                unit: short
+              overrides: []
+            options:
+              legend:
+                calcs:
+                  - mean
+                  - lastNotNull
+                  - max
+                displayMode: table
+                placement: bottom
+                showLegend: true
+              tooltip:
+                hideZeros: false
+                mode: multi
+                sort: desc
+          version: 13.4.0
+  layout:
+    kind: RowsLayout
+    spec:
+      rows:
+        - kind: RowsLayoutRow
+          spec:
+            collapse: false
+            layout:
+              kind: GridLayout
+              spec:
+                items:
+                  - kind: GridLayoutItem
+                    spec:
+                      element:
+                        kind: ElementReference
+                        name: panel-14
+                      height: 8
+                      width: 8
+                      x: 0
+                      'y': 0
+                  - kind: GridLayoutItem
+                    spec:
+                      element:
+                        kind: ElementReference
+                        name: panel-15
+                      height: 8
+                      width: 8
+                      x: 8
+                      'y': 0
+                  - kind: GridLayoutItem
+                    spec:
+                      element:
+                        kind: ElementReference
+                        name: panel-16
+                      height: 8
+                      width: 8
+                      x: 16
+                      'y': 0
+                  - kind: GridLayoutItem
+                    spec:
+                      element:
+                        kind: ElementReference
+                        name: panel-19
+                      height: 10
+                      width: 24
+                      x: 0
+                      'y': 8
+            title: Traffic
+        - kind: RowsLayoutRow
+          spec:
+            collapse: false
+            layout:
+              kind: GridLayout
+              spec:
+                items:
+                  - kind: GridLayoutItem
+                    spec:
+                      element:
+                        kind: ElementReference
+                        name: panel-2
+                      height: 8
+                      width: 5
+                      x: 0
+                      'y': 0
+                  - kind: GridLayoutItem
+                    spec:
+                      element:
+                        kind: ElementReference
+                        name: panel-4
+                      height: 8
+                      width: 5
+                      x: 5
+                      'y': 0
+                  - kind: GridLayoutItem
+                    spec:
+                      element:
+                        kind: ElementReference
+                        name: panel-6
+                      height: 8
+                      width: 14
+                      x: 10
+                      'y': 0
+                  - kind: GridLayoutItem
+                    spec:
+                      element:
+                        kind: ElementReference
+                        name: panel-8
+                      height: 8
+                      width: 8
+                      x: 0
+                      'y': 8
+                  - kind: GridLayoutItem
+                    spec:
+                      element:
+                        kind: ElementReference
+                        name: panel-24
+                      height: 8
+                      width: 8
+                      x: 8
+                      'y': 8
+                  - kind: GridLayoutItem
+                    spec:
+                      element:
+                        kind: ElementReference
+                        name: panel-9
+                      height: 8
+                      width: 8
+                      x: 16
+                      'y': 8
+            title: Runtime
+        - kind: RowsLayoutRow
+          spec:
+            collapse: false
+            layout:
+              kind: GridLayout
+              spec:
+                items:
+                  - kind: GridLayoutItem
+                    spec:
+                      element:
+                        kind: ElementReference
+                        name: panel-7
+                      height: 9
+                      width: 24
+                      x: 0
+                      'y': 0
+            title: Memory
+        - kind: RowsLayoutRow
+          spec:
+            collapse: true
+            layout:
+              kind: GridLayout
+              spec:
+                items:
+                  - kind: GridLayoutItem
+                    spec:
+                      element:
+                        kind: ElementReference
+                        name: panel-10
+                      height: 8
+                      width: 8
+                      x: 0
+                      'y': 0
+                  - kind: GridLayoutItem
+                    spec:
+                      element:
+                        kind: ElementReference
+                        name: panel-11
+                      height: 8
+                      width: 8
+                      x: 8
+                      'y': 0
+                  - kind: GridLayoutItem
+                    spec:
+                      element:
+                        kind: ElementReference
+                        name: panel-12
+                      height: 8
+                      width: 8
+                      x: 16
+                      'y': 0
+            title: Heap Detail
+  links: []
+  liveNow: false
+  preferences:
+    layout:
+      kind: GridLayout
+      spec:
+        items: []
+  preload: false
+  tags:
+    - attendease
+    - nodejs
+    - prometheus
+    - loki
+  timeSettings:
+    autoRefresh: 5m
+    autoRefreshIntervals:
+      - 1m
+      - 5m
+      - 15m
+      - 30m
+      - 1h
+      - 2h
+      - 1d
+    fiscalYearStartMonth: 0
+    from: now-3h
+    hideTimepicker: false
+    timezone: browser
+    to: now
+  title: AttendEase NodeJS Applications and Logs Dashboard
+  variables:
+    - kind: QueryVariable
+      spec:
+        allowCustomValue: false
+        current:
+          text: attendease-backend
+          value: attendease-backend
+        definition: label_values(attendease_nodejs_version_info,app_kubernetes_io_name)
+        hide: dontHide
+        includeAll: true
+        label: app
+        multi: true
+        name: app
+        options: []
+        query:
+          datasource:
+            name: PBFA97CFB590B2093
+          group: prometheus
+          kind: DataQuery
+          spec:
+            query: label_values(attendease_nodejs_version_info,app_kubernetes_io_name)
+            refId: PrometheusVariableQueryEditor-VariableQuery
+          version: v0
+        refresh: onDashboardLoad
+        regex: ''
+        regexApplyTo: value
+        skipUrlSync: false
+        sort: alphabeticalAsc

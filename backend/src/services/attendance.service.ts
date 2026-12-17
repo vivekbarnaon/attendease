@@ -6,6 +6,10 @@ import { dispatchWorkflowEmailsNonBlocking } from "./email.service.js";
 import { createNotifications } from "./notification.service.js";
 import { env } from "../config/env.js";
 import { AppError } from "../utils/AppError.js";
+import {
+  invalidateEmployeeDashboardCache,
+  invalidateHrDashboardCache,
+} from "../utils/appCaches.js";
 import { TtlCache } from "../utils/memoryCache.js";
 import {
   calculateWorkingMinutes,
@@ -210,6 +214,8 @@ export async function updateAttendancePolicy(
   });
 
   attendancePolicyCache.set(ATTENDANCE_POLICY_CACHE_KEY, updated);
+  invalidateHrDashboardCache();
+  invalidateEmployeeDashboardCache();
 
   return updated;
 }
@@ -221,7 +227,7 @@ export async function checkInUser(userId: string) {
   const initialStatus = determineCheckInStatus(now, policy);
 
   try {
-    return await prisma.$transaction(async (tx) => {
+    const createdRecord = await prisma.$transaction(async (tx) => {
       const approvedLeave = await tx.leaveRequest.findFirst({
         where: {
           userId,
@@ -300,6 +306,10 @@ export async function checkInUser(userId: string) {
 
       return record;
     });
+
+    invalidateHrDashboardCache();
+    invalidateEmployeeDashboardCache(userId);
+    return createdRecord;
   } catch (err) {
     if (
       err instanceof Prisma.PrismaClientKnownRequestError &&
@@ -316,7 +326,7 @@ export async function checkOutUser(userId: string) {
   const now = new Date();
   const today = getDateOnlyInTimezone(now, policy.timezone);
 
-  return prisma.$transaction(async (tx) => {
+  const updatedRecord = await prisma.$transaction(async (tx) => {
     const record = await tx.attendance.findUnique({
       where: {
         userId_date: {
@@ -396,6 +406,10 @@ export async function checkOutUser(userId: string) {
 
     return finalRecord;
   });
+
+  invalidateHrDashboardCache();
+  invalidateEmployeeDashboardCache(userId);
+  return updatedRecord;
 }
 
 export async function getMyTodayAttendance(userId: string) {
@@ -974,6 +988,9 @@ export async function updateAttendanceRecord(
       actionUrl: `${env.FRONTEND_URL}${targetPath}`,
     },
   ]);
+
+  invalidateHrDashboardCache();
+  invalidateEmployeeDashboardCache(result.userId);
 
   return result;
 }
