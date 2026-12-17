@@ -10,7 +10,7 @@ import {
 } from "@/features/hr/apply-leave.schema";
 import { extractApiErrorMessage } from "@/lib/axios";
 import { cn } from "@/lib/cn";
-import { reviewLeaveApplication } from "@/services/hr.service";
+import { rejectLeaveApplication } from "@/services/leave.service";
 import type { LeaveRequestRecord } from "@/types/hr.types";
 
 interface LeaveRejectModalProps {
@@ -50,10 +50,10 @@ export function LeaveRejectModal({
     setServerError(null);
 
     try {
-      const result = await reviewLeaveApplication(leave.id, {
-        status: "REJECTED",
-        rejectionReason: values.rejectionReason,
-      });
+      const result = await rejectLeaveApplication(
+        leave.id,
+        values.rejectionReason
+      );
       reset();
       onRejected(result.leaveRequest, result.message);
       onClose();

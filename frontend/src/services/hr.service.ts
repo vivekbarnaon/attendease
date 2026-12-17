@@ -106,6 +106,10 @@ export async function getWorkforceLeaves(
 ): Promise<WorkforceLeavesData> {
   const query: Record<string, string | number> = {};
   if (params.status) query.status = params.status;
+  if (params.leaveTypeId) query.leaveTypeId = params.leaveTypeId;
+  if (params.departmentId) query.departmentId = params.departmentId;
+  if (params.startDate) query.startDate = params.startDate;
+  if (params.endDate) query.endDate = params.endDate;
   if (params.search?.trim()) query.search = params.search.trim();
   if (params.page) query.page = params.page;
   if (params.limit) query.limit = params.limit;
@@ -130,10 +134,16 @@ export async function reviewLeaveApplication(
 }
 
 export async function getMyLeaves(
-  params: { status?: LeaveStatus; page?: number; limit?: number } = {}
+  params: {
+    status?: LeaveStatus;
+    leaveTypeId?: string;
+    page?: number;
+    limit?: number;
+  } = {}
 ): Promise<MyLeavesData> {
   const query: Record<string, string | number> = {};
   if (params.status) query.status = params.status;
+  if (params.leaveTypeId) query.leaveTypeId = params.leaveTypeId;
   if (params.page) query.page = params.page;
   if (params.limit) query.limit = params.limit;
 

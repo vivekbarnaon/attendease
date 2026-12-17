@@ -93,6 +93,9 @@ export async function getHrDashboard(hrUserId: string) {
         user: { role: { in: ["EMPLOYEE", "HR"] } },
       },
       include: {
+        leaveType: {
+          select: { id: true, code: true, name: true },
+        },
         user: {
           select: {
             id: true,

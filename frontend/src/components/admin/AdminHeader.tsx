@@ -2,7 +2,8 @@
 
 import { useState, type FormEvent } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { Bell, LogOut, Menu, Search, Shield } from "lucide-react";
+import { LogOut, Menu, Search, Shield } from "lucide-react";
+import { NotificationBell } from "@/components/shared/NotificationBell";
 import type { AuthenticatedUser } from "@/types/auth.types";
 
 interface AdminHeaderProps {
@@ -26,6 +27,11 @@ const ROUTE_TITLES: Record<string, { title: string; subtitle: string }> = {
     subtitle:
       "Monitor organization-wide attendance, policy rules, and department metrics.",
   },
+  "/admin/leaves": {
+    title: "Leave Overview",
+    subtitle:
+      "Monitor organization-wide leave usage, balances, and configurable policies.",
+  },
 };
 
 export function AdminHeader({
@@ -37,7 +43,6 @@ export function AdminHeader({
   const pathname = usePathname();
   const router = useRouter();
   const [quickSearch, setQuickSearch] = useState("");
-  const [showNotificationsTip, setShowNotificationsTip] = useState(false);
 
   const pageMeta = ROUTE_TITLES[pathname] ?? {
     title: "Admin Console",
@@ -96,29 +101,7 @@ export function AdminHeader({
             />
           </form>
 
-          <div className="relative">
-            <button
-              type="button"
-              onClick={() => setShowNotificationsTip((prev) => !prev)}
-              aria-label="Notifications"
-              aria-expanded={showNotificationsTip}
-              className="relative inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-surface text-muted transition-colors hover:bg-slate-50 hover:text-foreground"
-            >
-              <Bell className="h-4 w-4" aria-hidden="true" />
-            </button>
-
-            {showNotificationsTip && (
-              <div className="absolute right-0 mt-2 w-64 rounded-xl border border-border bg-surface p-3.5 shadow-lg">
-                <p className="text-xs font-semibold text-foreground">
-                  Notifications
-                </p>
-                <p className="mt-1 text-xs leading-5 text-muted">
-                  Real-time notification feed will be added in the Notifications
-                  module step.
-                </p>
-              </div>
-            )}
-          </div>
+          <NotificationBell />
 
           {user && (
             <div className="hidden items-center gap-2.5 rounded-lg border border-border bg-background px-3 py-1.5 sm:flex">
