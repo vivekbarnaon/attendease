@@ -28,7 +28,7 @@ type CachedAuthUser = NonNullable<
   Awaited<ReturnType<typeof fetchAuthUserById>>
 >;
 
-const authUserCache = new TtlCache<CachedAuthUser>(20_000, 1000);
+const authUserCache = new TtlCache<CachedAuthUser>(20_000, 1000, "auth_user");
 
 async function fetchAuthUserById(userId: string) {
   return prisma.user.findUnique({

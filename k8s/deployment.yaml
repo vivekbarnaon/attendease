@@ -20,6 +20,10 @@ spec:
       app: attendease-backend
   template:
     metadata:
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "5001"
+        prometheus.io/path: "/metrics"
       labels:
         app: attendease-backend
         app.kubernetes.io/name: attendease-backend
@@ -40,6 +44,17 @@ spec:
           envFrom:
             - secretRef:
                 name: attendease-backend-env
+          env:
+            - name: OTEL_ENABLED
+              value: "true"
+            - name: OTEL_SERVICE_NAME
+              value: "attendease-backend"
+            - name: OTEL_EXPORTER_OTLP_ENDPOINT
+              value: "http://otel-collector.monitoring.svc.cluster.local:4318"
+            - name: OTEL_EXPORTER_OTLP_PROTOCOL
+              value: "http/protobuf"
+            - name: OTEL_TRACES_SAMPLER_ARG
+              value: "0.2"
           securityContext:
             allowPrivilegeEscalation: false
           readinessProbe:

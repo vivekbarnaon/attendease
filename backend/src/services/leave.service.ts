@@ -195,7 +195,11 @@ async function ensureSingleLeaveBalance(
   });
 }
 
-const leaveTypesCache = new TtlCache<LeaveType[]>(5 * 60 * 1000, 10);
+const leaveTypesCache = new TtlCache<LeaveType[]>(
+  5 * 60 * 1000,
+  10,
+  "leave_types"
+);
 
 export function invalidateLeaveTypesCache(): void {
   leaveTypesCache.clear();

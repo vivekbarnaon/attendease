@@ -1,3 +1,4 @@
+import { context, trace } from "@opentelemetry/api";
 import pino from "pino";
 import { env } from "./env.js";
 
@@ -26,4 +27,14 @@ export const logger = pino({
     censor: "[REDACTED]",
   },
   timestamp: pino.stdTimeFunctions.isoTime,
+  mixin() {
+    const spanContext = trace.getSpan(context.active())?.spanContext();
+    if (!spanContext) {
+      return {};
+    }
+    return {
+      trace_id: spanContext.traceId,
+      span_id: spanContext.spanId,
+    };
+  },
 });

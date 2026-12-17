@@ -11,6 +11,10 @@ import { cacheControlMiddleware } from "./middleware/cache.middleware.js";
 import { compressionMiddleware } from "./middleware/compression.middleware.js";
 import { requestLogger } from "./middleware/logger.middleware.js";
 import {
+  metricsHandler,
+  metricsMiddleware,
+} from "./observability/metrics.js";
+import {
   errorHandler,
   notFoundHandler,
 } from "./middleware/error.middleware.js";
@@ -21,6 +25,7 @@ const app = express();
 app.set("trust proxy", 1);
 
 app.use(requestLogger);
+app.use(metricsMiddleware);
 
 app.use(helmet());
 
@@ -57,6 +62,7 @@ app.use("/api", apiRateLimiter);
 app.use(express.json({ limit: "1mb" }));
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
+app.get("/metrics", metricsHandler);
 app.use("/api", csrfOriginCheck);
 
 app.use("/api", apiRouter);

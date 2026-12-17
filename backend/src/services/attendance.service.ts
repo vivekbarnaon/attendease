@@ -39,7 +39,7 @@ const attendanceUserSelect = {
 const ATTENDANCE_POLICY_CACHE_KEY = "DEFAULT";
 const attendancePolicyCache = new TtlCache<
   Awaited<ReturnType<typeof loadOrCreateAttendancePolicy>>
->(5 * 60 * 1000, 5);
+>(5 * 60 * 1000, 5, "attendance_policy");
 
 export function invalidateAttendancePolicyCache(): void {
   attendancePolicyCache.delete(ATTENDANCE_POLICY_CACHE_KEY);

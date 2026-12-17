@@ -1,6 +1,13 @@
-import { env } from "./config/env.js";
-import { logger } from "./config/logger.js";
-import app from "./app.js";
+import { initTelemetry, shutdownTelemetry } from "./observability/telemetry.js";
+
+// Initialize OpenTelemetry before importing Express/HTTP/pg modules
+initTelemetry();
+
+const [{ env }, { logger }, { default: app }] = await Promise.all([
+  import("./config/env.js"),
+  import("./config/logger.js"),
+  import("./app.js"),
+]);
 
 const server = app.listen(env.PORT, () => {
   logger.info(
@@ -12,7 +19,9 @@ const server = app.listen(env.PORT, () => {
 const shutdown = (signal: string) => {
   logger.info({ signal }, "Shutting down server gracefully...");
   server.close(() => {
-    process.exit(0);
+    void shutdownTelemetry().finally(() => {
+      process.exit(0);
+    });
   });
 };
 

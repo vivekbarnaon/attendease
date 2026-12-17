@@ -1,3 +1,5 @@
+import { cacheOperationsTotal } from "../observability/metrics.js";
+
 interface CacheEntry<T> {
   value: T;
   expiresAt: number;
@@ -11,23 +13,34 @@ export class TtlCache<T> {
   private readonly store = new Map<string, CacheEntry<T>>();
   private readonly defaultTtlMs: number;
   private readonly maxEntries: number;
+  private readonly metricName?: string;
 
-  constructor(defaultTtlMs: number, maxEntries = 500) {
+  constructor(defaultTtlMs: number, maxEntries = 500, metricName?: string) {
     this.defaultTtlMs = defaultTtlMs;
     this.maxEntries = maxEntries;
+    this.metricName = metricName;
   }
 
   get(key: string): T | undefined {
     const entry = this.store.get(key);
     if (!entry) {
+      if (this.metricName) {
+        cacheOperationsTotal.inc({ cache: this.metricName, result: "miss" });
+      }
       return undefined;
     }
 
     if (Date.now() >= entry.expiresAt) {
       this.store.delete(key);
+      if (this.metricName) {
+        cacheOperationsTotal.inc({ cache: this.metricName, result: "miss" });
+      }
       return undefined;
     }
 
+    if (this.metricName) {
+      cacheOperationsTotal.inc({ cache: this.metricName, result: "hit" });
+    }
     return entry.value;
   }
 
@@ -52,18 +65,29 @@ export class TtlCache<T> {
   }
 
   delete(key: string): void {
-    this.store.delete(key);
+    if (this.store.delete(key) && this.metricName) {
+      cacheOperationsTotal.inc({
+        cache: this.metricName,
+        result: "invalidate",
+      });
+    }
   }
 
   deleteByPrefix(prefix: string): void {
     for (const key of this.store.keys()) {
       if (key.startsWith(prefix)) {
-        this.store.delete(key);
+        this.delete(key);
       }
     }
   }
 
   clear(): void {
+    if (this.store.size > 0 && this.metricName) {
+      cacheOperationsTotal.inc({
+        cache: this.metricName,
+        result: "invalidate",
+      });
+    }
     this.store.clear();
   }
 
