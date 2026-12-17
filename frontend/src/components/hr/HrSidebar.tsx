@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import type { LucideIcon } from "lucide-react";
 import {
   BarChart3,
+  Bell,
   CalendarCheck,
   CalendarClock,
   CalendarPlus,
@@ -42,6 +43,7 @@ const WORKFORCE_NAV: readonly HrNavItem[] = [
 const PERSONAL_NAV: readonly HrNavItem[] = [
   { label: "My Attendance", href: "/hr/my-attendance", icon: Clock3 },
   { label: "My Leave", href: "/hr/my-leave", icon: CalendarPlus },
+  { label: "Notifications", href: "/hr/notifications", icon: Bell },
   { label: "My Profile", icon: UserCircle, comingSoon: true },
 ];
 

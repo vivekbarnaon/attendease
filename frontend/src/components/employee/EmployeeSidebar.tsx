@@ -66,7 +66,12 @@ const EMPLOYEE_NAV_ITEMS: readonly EmployeeNavItem[] = [
     matchPath: "/employee/profile",
     icon: UserCircle,
   },
-  { label: "Notifications", icon: Bell, comingSoon: true },
+  {
+    label: "Notifications",
+    href: "/employee/notifications",
+    matchPath: "/employee/notifications",
+    icon: Bell,
+  },
 ];
 
 interface EmployeeSidebarProps {

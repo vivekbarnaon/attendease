@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import type { LucideIcon } from "lucide-react";
 import {
   BarChart3,
+  Bell,
   Building2,
   CalendarCheck,
   CalendarClock,
@@ -44,6 +45,11 @@ const ADMIN_NAV_ITEMS: readonly SidebarNavItem[] = [
     label: "Reports & Analytics",
     href: "/admin/reports",
     icon: BarChart3,
+  },
+  {
+    label: "Notifications",
+    href: "/admin/notifications",
+    icon: Bell,
   },
   { label: "Audit Logs", icon: FileText, comingSoon: true },
   { label: "Settings", icon: Settings, comingSoon: true },

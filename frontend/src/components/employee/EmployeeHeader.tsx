@@ -36,6 +36,10 @@ const EMPLOYEE_ROUTE_TITLES: Record<
     title: "My Profile",
     subtitle: "View your organization details and update personal settings.",
   },
+  "/employee/notifications": {
+    title: "Notifications",
+    subtitle: "View leave status updates, attendance alerts, and policy notices.",
+  },
 };
 
 export function EmployeeHeader({
