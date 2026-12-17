@@ -3,17 +3,17 @@ import { cn } from "@/lib/cn";
 
 interface AdminStatCardProps {
   label: string;
-  value: number;
+  value: string | number;
   helperText: string;
   icon: LucideIcon;
   tone?: "blue" | "emerald" | "slate" | "amber";
 }
 
 const TONE_STYLES: Record<NonNullable<AdminStatCardProps["tone"]>, string> = {
-  blue: "bg-blue-50 text-primary",
-  emerald: "bg-emerald-50 text-emerald-600",
-  slate: "bg-slate-100 text-foreground",
-  amber: "bg-amber-50 text-amber-600",
+  blue: "bg-orange-50 text-accent-orange ring-1 ring-orange-200/70",
+  emerald: "bg-emerald-50 text-emerald-600 ring-1 ring-emerald-200/60",
+  slate: "bg-stone-100 text-foreground ring-1 ring-stone-200",
+  amber: "bg-amber-50 text-amber-600 ring-1 ring-amber-200/70",
 };
 
 export function AdminStatCard({
@@ -24,7 +24,7 @@ export function AdminStatCard({
   tone = "blue",
 }: AdminStatCardProps) {
   return (
-    <article className="rounded-xl border border-border bg-surface p-5 shadow-xs transition-shadow duration-200 hover:shadow-sm">
+    <article className="rounded-2xl border border-border bg-surface p-5 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-orange-300/80 hover:shadow-md">
       <div className="flex items-start justify-between gap-4">
         <div>
           <p className="text-sm font-medium text-muted">{label}</p>

@@ -12,6 +12,16 @@ interface AttendancePolicyModalProps {
   onSuccess: (message: string) => void;
 }
 
+const WEEKDAY_OPTIONS = [
+  { day: 1, label: "Mon" },
+  { day: 2, label: "Tue" },
+  { day: 3, label: "Wed" },
+  { day: 4, label: "Thu" },
+  { day: 5, label: "Fri" },
+  { day: 6, label: "Sat" },
+  { day: 7, label: "Sun" },
+] as const;
+
 export function AttendancePolicyModal({
   policy,
   onClose,
@@ -23,6 +33,12 @@ export function AttendancePolicyModal({
   const [gracePeriodMinutes, setGracePeriodMinutes] = useState(
     String(policy.gracePeriodMinutes)
   );
+  const [expectedDailyMinutes, setExpectedDailyMinutes] = useState(
+    policy.expectedDailyMinutes !== null &&
+      policy.expectedDailyMinutes !== undefined
+      ? String(policy.expectedDailyMinutes)
+      : ""
+  );
   const [minFullDayMinutes, setMinFullDayMinutes] = useState(
     policy.minFullDayMinutes !== null ? String(policy.minFullDayMinutes) : ""
   );
@@ -30,8 +46,22 @@ export function AttendancePolicyModal({
     String(policy.minHalfDayMinutes)
   );
   const [breakMinutes, setBreakMinutes] = useState(String(policy.breakMinutes));
+  const [weeklyWorkingDays, setWeeklyWorkingDays] = useState<number[]>(
+    policy.weeklyWorkingDays ?? []
+  );
+  const [allowOvernightShifts, setAllowOvernightShifts] = useState(
+    Boolean(policy.allowOvernightShifts)
+  );
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const toggleWorkingDay = (day: number) => {
+    setWeeklyWorkingDays((prev) =>
+      prev.includes(day)
+        ? prev.filter((item) => item !== day)
+        : [...prev, day].sort((a, b) => a - b)
+    );
+  };
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -44,11 +74,16 @@ export function AttendancePolicyModal({
         workStartTime: workStartTime.trim() ? workStartTime.trim() : null,
         workEndTime: workEndTime.trim() ? workEndTime.trim() : null,
         gracePeriodMinutes: Number(gracePeriodMinutes || 0),
+        expectedDailyMinutes: expectedDailyMinutes.trim()
+          ? Number(expectedDailyMinutes)
+          : null,
         minFullDayMinutes: minFullDayMinutes.trim()
           ? Number(minFullDayMinutes)
           : null,
         minHalfDayMinutes: Number(minHalfDayMinutes || 0),
         breakMinutes: Number(breakMinutes || 0),
+        weeklyWorkingDays,
+        allowOvernightShifts,
       });
       onSuccess(response.message);
       onClose();
@@ -69,7 +104,7 @@ export function AttendancePolicyModal({
       <div className="w-full max-w-lg rounded-2xl border border-border bg-surface shadow-xl">
         <div className="flex items-center justify-between border-b border-border px-6 py-4">
           <div className="flex items-center gap-2.5">
-            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-50 text-primary">
+            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-orange-50 text-accent-orange">
               <Settings2 className="h-5 w-5" aria-hidden="true" />
             </span>
             <div>
@@ -226,7 +261,61 @@ export function AttendancePolicyModal({
                 className="h-10 w-full rounded-lg border border-border bg-surface px-3 text-sm text-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
               />
             </div>
+
+            <div>
+              <label
+                htmlFor="policy-expected"
+                className="mb-1.5 block text-xs font-semibold text-foreground"
+              >
+                Expected Daily Minutes (Optional)
+              </label>
+              <input
+                id="policy-expected"
+                type="number"
+                min={60}
+                max={960}
+                placeholder="e.g. 480"
+                value={expectedDailyMinutes}
+                onChange={(e) => setExpectedDailyMinutes(e.target.value)}
+                className="h-10 w-full rounded-lg border border-border bg-surface px-3 text-sm text-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+              />
+            </div>
           </div>
+
+          <div>
+            <p className="mb-2 text-xs font-semibold text-foreground">
+              Weekly Working Days (Leave unselected if policy not configured)
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {WEEKDAY_OPTIONS.map((item) => {
+                const selected = weeklyWorkingDays.includes(item.day);
+                return (
+                  <button
+                    key={item.day}
+                    type="button"
+                    onClick={() => toggleWorkingDay(item.day)}
+                    className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors ${
+                      selected
+                        ? "border-primary bg-primary text-white"
+                        : "border-border bg-background text-muted hover:text-foreground"
+                    }`}
+                  >
+                    {item.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <label className="flex items-center gap-2.5 rounded-lg border border-border bg-background px-3 py-2.5 text-xs font-medium text-foreground">
+            <input
+              type="checkbox"
+              checked={allowOvernightShifts}
+              onChange={(e) => setAllowOvernightShifts(e.target.checked)}
+              className="h-4 w-4 rounded border-border accent-primary"
+            />
+            Allow overnight shifts spanning across calendar days
+          </label>
 
           <div className="flex items-center justify-end gap-3 border-t border-border pt-4">
             <button

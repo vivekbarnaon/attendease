@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import type { LucideIcon } from "lucide-react";
 import {
   BarChart3,
+  Bell,
   CalendarCheck,
   CalendarClock,
   CalendarPlus,
@@ -35,13 +36,14 @@ const WORKFORCE_NAV: readonly HrNavItem[] = [
   { label: "Employee Management", href: "/hr/employees", icon: Users },
   { label: "Attendance Management", href: "/hr/attendance", icon: CalendarCheck },
   { label: "Leave Management", href: "/hr/leaves", icon: CalendarClock },
-  { label: "Working Hours", icon: Timer, comingSoon: true },
-  { label: "Reports", icon: BarChart3, comingSoon: true },
+  { label: "Working Hours", href: "/hr/working-hours", icon: Timer },
+  { label: "Reports", href: "/hr/reports", icon: BarChart3 },
 ];
 
 const PERSONAL_NAV: readonly HrNavItem[] = [
   { label: "My Attendance", href: "/hr/my-attendance", icon: Clock3 },
   { label: "My Leave", href: "/hr/my-leave", icon: CalendarPlus },
+  { label: "Notifications", href: "/hr/notifications", icon: Bell },
   { label: "My Profile", icon: UserCircle, comingSoon: true },
 ];
 
@@ -123,7 +125,7 @@ export function HrSidebar({
                 "flex items-center rounded-lg px-3 py-2 text-sm font-medium transition-colors",
                 collapsed ? "justify-center" : "gap-3",
                 isActive
-                  ? "bg-primary text-white shadow-xs"
+                  ? "bg-gradient-to-r from-amber-400 to-orange-500 font-semibold text-editorial-dark shadow-xs"
                   : "text-slate-300 hover:bg-white/10 hover:text-white"
               )}
             >
@@ -137,10 +139,14 @@ export function HrSidebar({
   );
 
   const renderSidebarBody = (collapsed: boolean, isMobile = false) => (
-    <div className="flex h-full flex-col bg-foreground text-white">
+    <div className="relative flex h-full flex-col overflow-hidden bg-editorial-dark text-white">
+      <div
+        className="sunset-dark-glow pointer-events-none absolute inset-0 opacity-55"
+        aria-hidden="true"
+      />
       <div
         className={cn(
-          "flex h-16 items-center border-b border-white/10",
+          "relative flex h-16 items-center border-b border-white/10",
           collapsed ? "justify-center px-2" : "justify-between px-4"
         )}
       >
@@ -149,7 +155,7 @@ export function HrSidebar({
           onClick={onCloseMobile}
           className="flex items-center gap-2.5 overflow-hidden"
         >
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary text-white">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-amber-400 to-orange-600 text-editorial-dark shadow-xs">
             <Clock className="h-5 w-5" aria-hidden="true" />
           </span>
           {!collapsed && (
@@ -192,13 +198,13 @@ export function HrSidebar({
 
       <nav
         aria-label="HR sidebar navigation"
-        className="flex-1 space-y-5 overflow-y-auto px-3 py-4"
+        className="relative flex-1 space-y-5 overflow-y-auto px-3 py-4"
       >
         {renderNavGroup("Workforce", WORKFORCE_NAV, collapsed)}
         {renderNavGroup("Personal", PERSONAL_NAV, collapsed)}
       </nav>
 
-      <div className="border-t border-white/10 p-3">
+      <div className="relative border-t border-white/10 p-3">
         <button
           type="button"
           onClick={onLogout}

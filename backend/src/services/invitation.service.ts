@@ -13,10 +13,13 @@ import type {
   ListUsersQueryInput,
 } from "../validators/admin.validator.js";
 import type { AcceptInvitationInput } from "../validators/auth.validator.js";
+import { recordAuditLog } from "./audit.service.js";
 import {
+  dispatchWorkflowEmailsNonBlocking,
   ensureEmailConfigured,
   sendInvitationEmail,
 } from "./email.service.js";
+import { createNotifications } from "./notification.service.js";
 
 const INVITATION_EXPIRY_HOURS = 48;
 
@@ -103,6 +106,58 @@ export async function createInvitedUser(
       },
     });
 
+    const otherAdmins = await tx.user.findMany({
+      where: {
+        role: "ADMIN",
+        isActive: true,
+        id: { not: adminId },
+      },
+      select: { id: true },
+    });
+
+    await createNotifications(tx, [
+      {
+        userId: user.id,
+        title: "Account Invitation Created",
+        message: `Welcome to AttendEase! Your ${input.role} account for ${departmentRecord.name} has been created. Complete setup from your invitation email.`,
+        type: "USER_INVITED",
+        entityType: "USER",
+        entityId: user.id,
+        metadata: {
+          role: user.role,
+          departmentName: departmentRecord.name,
+          designation: input.designation,
+        },
+        eventKey: `user-invited-welcome:${user.id}`,
+      },
+      ...otherAdmins.map((admin) => ({
+        userId: admin.id,
+        title: "New Staff Invitation Sent",
+        message: `${user.name} (${user.role}) was invited to join ${departmentRecord.name}.`,
+        type: "USER_INVITED" as const,
+        entityType: "USER",
+        entityId: user.id,
+        metadata: {
+          role: user.role,
+          departmentName: departmentRecord.name,
+        },
+        eventKey: `user-invited-admin:${user.id}`,
+      })),
+    ]);
+
+    await recordAuditLog(tx, {
+      actorId: adminId,
+      targetUserId: user.id,
+      entityType: "USER",
+      entityId: user.id,
+      action: "USER_INVITED",
+      metadata: {
+        role: user.role,
+        departmentName: departmentRecord.name,
+        designation: input.designation,
+      },
+    });
+
     return {
       createdUser: user,
       departmentName: departmentRecord.name,
@@ -181,8 +236,58 @@ export async function acceptInvitation(
       },
     });
 
+    const notificationsToCreate = [
+      {
+        userId: user.id,
+        title: "Account Activated",
+        message: `Welcome ${user.name}! Your AttendEase account is now verified and active.`,
+        type: "ACCOUNT_STATUS_CHANGED" as const,
+        entityType: "USER",
+        entityId: user.id,
+        metadata: {
+          isActive: true,
+          role: user.role,
+        },
+        eventKey: `invite-accepted-self:${invitation.id}`,
+      },
+      ...(invitation.invitedById
+        ? [
+            {
+              userId: invitation.invitedById,
+              title: "Invitation Accepted",
+              message: `${user.name} (${user.role}) accepted their invitation and activated their account.`,
+              type: "USER_INVITED" as const,
+              entityType: "USER",
+              entityId: user.id,
+              metadata: {
+                role: user.role,
+              },
+              eventKey: `invite-accepted-admin:${invitation.id}`,
+            },
+          ]
+        : []),
+    ];
+
+    await createNotifications(tx, notificationsToCreate);
+
     return user;
   });
+
+  dispatchWorkflowEmailsNonBlocking([
+    {
+      to: activatedUser.email,
+      recipientName: activatedUser.name,
+      subject: "AttendEase — Your Account Is Now Active",
+      badgeLabel: "Account Active",
+      heading: "Your AttendEase Account Is Ready",
+      bodyLines: [
+        `Your account (${activatedUser.role}) has been verified and activated successfully.`,
+        "You can now sign in to track daily attendance, working hours, and leave requests.",
+      ],
+      actionLabel: "Sign In to AttendEase",
+      actionUrl: `${env.FRONTEND_URL}/login`,
+    },
+  ]);
 
   return activatedUser;
 }
@@ -246,22 +351,82 @@ export async function updateUserStatus(
 
   const existingUser = await prisma.user.findUnique({
     where: { id: targetUserId },
-    select: { id: true },
+    select: { id: true, isActive: true },
   });
 
   if (!existingUser) {
     throw new AppError("User not found.", 404);
   }
 
-  const updatedUser = await prisma.user.update({
-    where: { id: targetUserId },
-    data: {
-      isActive,
-      // Invalidate existing sessions immediately if account is deactivated
-      ...(isActive ? {} : { tokenVersion: { increment: 1 } }),
-    },
-    select: safeUserSelect,
+  const updatedUser = await prisma.$transaction(async (tx) => {
+    const user = await tx.user.update({
+      where: { id: targetUserId },
+      data: {
+        isActive,
+        // Invalidate existing sessions immediately if account is deactivated
+        ...(isActive ? {} : { tokenVersion: { increment: 1 } }),
+      },
+      select: safeUserSelect,
+    });
+
+    await createNotifications(tx, [
+      {
+        userId: user.id,
+        title: isActive ? "Account Activated" : "Account Deactivated",
+        message: isActive
+          ? "An administrator activated your AttendEase workspace account."
+          : "An administrator temporarily deactivated your AttendEase workspace account.",
+        type: "ACCOUNT_STATUS_CHANGED",
+        entityType: "USER",
+        entityId: user.id,
+        metadata: {
+          previousIsActive: existingUser.isActive,
+          isActive,
+        },
+      },
+    ]);
+
+    await recordAuditLog(tx, {
+      actorId: adminId,
+      targetUserId: user.id,
+      entityType: "USER",
+      entityId: user.id,
+      action: isActive ? "USER_ACCOUNT_ACTIVATED" : "USER_ACCOUNT_DEACTIVATED",
+      metadata: {
+        previousIsActive: existingUser.isActive,
+        isActive,
+      },
+    });
+
+    return user;
   });
+
+  dispatchWorkflowEmailsNonBlocking([
+    {
+      to: updatedUser.email,
+      recipientName: updatedUser.name,
+      subject: isActive
+        ? "AttendEase — Your Account Has Been Activated"
+        : "AttendEase — Your Account Has Been Deactivated",
+      badgeLabel: isActive ? "Account Activated" : "Account Deactivated",
+      heading: isActive ? "Account Activated" : "Account Deactivated",
+      bodyLines: isActive
+        ? [
+            "An administrator has reactivated your AttendEase account.",
+            "You can sign in again to access your workspace.",
+          ]
+        : [
+            "An administrator has deactivated your AttendEase workspace account.",
+            "If you believe this was unintentional, please contact your HR or system administrator.",
+          ],
+      ...(isActive
+        ? {
+            actionLabel: "Sign In to AttendEase",
+            actionUrl: `${env.FRONTEND_URL}/login`,
+          }
+        : {}),
+    },
+  ]);
 
   return updatedUser;
 }

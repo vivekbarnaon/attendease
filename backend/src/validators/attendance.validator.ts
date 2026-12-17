@@ -111,6 +111,13 @@ export const updateAttendancePolicySchema = z
       .nullable()
       .optional(),
     gracePeriodMinutes: z.coerce.number().int().min(0).max(180).optional(),
+    expectedDailyMinutes: z.coerce
+      .number()
+      .int()
+      .min(60)
+      .max(960)
+      .nullable()
+      .optional(),
     minFullDayMinutes: z.coerce
       .number()
       .int()
@@ -120,6 +127,11 @@ export const updateAttendancePolicySchema = z
       .optional(),
     minHalfDayMinutes: z.coerce.number().int().min(0).max(720).optional(),
     breakMinutes: z.coerce.number().int().min(0).max(240).optional(),
+    weeklyWorkingDays: z
+      .array(z.coerce.number().int().min(1).max(7))
+      .max(7)
+      .optional(),
+    allowOvernightShifts: z.boolean().optional(),
   })
   .strict();
 

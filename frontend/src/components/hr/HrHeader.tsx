@@ -2,6 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { LogOut, Menu, Users } from "lucide-react";
+import { NotificationBell } from "@/components/shared/NotificationBell";
 import type { AuthenticatedUser } from "@/types/auth.types";
 
 interface HrHeaderProps {
@@ -28,6 +29,14 @@ const HR_ROUTE_TITLES: Record<string, { title: string; subtitle: string }> = {
     title: "Leave Management",
     subtitle: "Review and process employee leave applications.",
   },
+  "/hr/working-hours": {
+    title: "Workforce Working Hours",
+    subtitle: "Monitor completed work duration, department totals, and employee averages.",
+  },
+  "/hr/reports": {
+    title: "Workforce Reports",
+    subtitle: "Attendance trends, late arrivals, working hours analytics, and CSV export.",
+  },
   "/hr/my-attendance": {
     title: "My Attendance",
     subtitle: "Mark your daily check-in/out and track personal working hours.",
@@ -35,6 +44,10 @@ const HR_ROUTE_TITLES: Record<string, { title: string; subtitle: string }> = {
   "/hr/my-leave": {
     title: "My Leave",
     subtitle: "Apply for personal leave and view your remaining balances.",
+  },
+  "/hr/notifications": {
+    title: "Notifications",
+    subtitle: "Track leave requests, approvals, attendance updates, and policy alerts.",
   },
 };
 
@@ -74,9 +87,10 @@ export function HrHeader({
         </div>
 
         <div className="flex items-center gap-2.5 sm:gap-3">
+          <NotificationBell />
           {user && (
             <div className="hidden items-center gap-2.5 rounded-lg border border-border bg-background px-3 py-1.5 sm:flex">
-              <span className="flex h-7 w-7 items-center justify-center rounded-md bg-blue-50 text-primary">
+              <span className="flex h-7 w-7 items-center justify-center rounded-md bg-orange-50 text-accent-orange">
                 <Users className="h-3.5 w-3.5" aria-hidden="true" />
               </span>
               <div className="text-left leading-tight">

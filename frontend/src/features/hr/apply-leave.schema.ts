@@ -4,9 +4,9 @@ const dateRegex = /^\d{4}-\d{2}-\d{2}$/;
 
 export const applyLeaveSchema = z
   .object({
-    leaveType: z.enum(["ANNUAL", "SICK", "CASUAL"], {
-      message: "Please select a leave type.",
-    }),
+    leaveTypeId: z
+      .string()
+      .uuid("Please select a leave type."),
     startDate: z
       .string()
       .regex(dateRegex, "Start date is required."),

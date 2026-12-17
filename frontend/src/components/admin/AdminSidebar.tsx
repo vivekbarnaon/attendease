@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import type { LucideIcon } from "lucide-react";
 import {
   BarChart3,
+  Bell,
   Building2,
   CalendarCheck,
   CalendarClock,
@@ -35,8 +36,21 @@ const ADMIN_NAV_ITEMS: readonly SidebarNavItem[] = [
     href: "/admin/attendance",
     icon: CalendarCheck,
   },
-  { label: "Leave Overview", icon: CalendarClock, comingSoon: true },
-  { label: "Reports & Analytics", icon: BarChart3, comingSoon: true },
+  {
+    label: "Leave Overview",
+    href: "/admin/leaves",
+    icon: CalendarClock,
+  },
+  {
+    label: "Reports & Analytics",
+    href: "/admin/reports",
+    icon: BarChart3,
+  },
+  {
+    label: "Notifications",
+    href: "/admin/notifications",
+    icon: Bell,
+  },
   { label: "Audit Logs", icon: FileText, comingSoon: true },
   { label: "Settings", icon: Settings, comingSoon: true },
 ];
@@ -57,14 +71,18 @@ export function AdminSidebar({
   const pathname = usePathname();
 
   const renderSidebarContent = () => (
-    <div className="flex h-full flex-col bg-foreground text-white">
-      <div className="flex h-16 items-center justify-between border-b border-white/10 px-5">
+    <div className="relative flex h-full flex-col overflow-hidden bg-editorial-dark text-white">
+      <div
+        className="sunset-dark-glow pointer-events-none absolute inset-0 opacity-55"
+        aria-hidden="true"
+      />
+      <div className="relative flex h-16 items-center justify-between border-b border-white/10 px-5">
         <Link
           href="/admin"
           onClick={onCloseMobile}
           className="flex items-center gap-2.5"
         >
-          <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-white">
+          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-amber-400 to-orange-600 text-editorial-dark shadow-xs">
             <Clock className="h-5 w-5" aria-hidden="true" />
           </span>
           <div>
@@ -89,7 +107,7 @@ export function AdminSidebar({
 
       <nav
         aria-label="Admin sidebar navigation"
-        className="flex-1 space-y-1 overflow-y-auto px-3 py-4"
+        className="relative flex-1 space-y-1 overflow-y-auto px-3 py-4"
       >
         {ADMIN_NAV_ITEMS.map((item) => {
           const Icon = item.icon;
@@ -126,7 +144,7 @@ export function AdminSidebar({
               className={cn(
                 "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
                 isActive
-                  ? "bg-primary text-white shadow-xs"
+                  ? "bg-gradient-to-r from-amber-400 to-orange-500 font-semibold text-editorial-dark shadow-xs"
                   : "text-slate-300 hover:bg-white/10 hover:text-white"
               )}
             >
@@ -137,7 +155,7 @@ export function AdminSidebar({
         })}
       </nav>
 
-      <div className="border-t border-white/10 p-3">
+      <div className="relative border-t border-white/10 p-3">
         <button
           type="button"
           onClick={onLogout}

@@ -84,7 +84,7 @@ export default function EmployeeProfilePage() {
           {/* Account Summary Card */}
           <section className="rounded-xl border border-border bg-surface p-6 shadow-xs lg:col-span-5">
             <div className="flex items-start gap-4">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-blue-50 text-primary">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-orange-50 text-accent-orange">
                 <UserIcon className="h-6 w-6" aria-hidden="true" />
               </div>
               <div className="min-w-0 flex-1">
@@ -155,7 +155,7 @@ export default function EmployeeProfilePage() {
           {/* Authorized Profile Edit Form */}
           <section className="rounded-xl border border-border bg-surface p-6 shadow-xs lg:col-span-7">
             <div className="flex items-center gap-2.5">
-              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-50 text-primary">
+              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-orange-50 text-accent-orange">
                 <ShieldCheck className="h-5 w-5" aria-hidden="true" />
               </div>
               <div>

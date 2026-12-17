@@ -1,52 +1,51 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
-import type { LucideIcon } from "lucide-react";
-import {
-  CalendarCheck,
-  CheckCircle2,
-  Clock,
-  ShieldCheck,
-} from "lucide-react";
+import { ArrowLeft, Clock, ShieldCheck } from "lucide-react";
 import { siteConfig } from "@/config/site";
 
 interface AuthLayoutProps {
   children: ReactNode;
 }
 
-interface HighlightItem {
-  title: string;
-  description: string;
-  icon: LucideIcon;
-}
-
-const HIGHLIGHTS: readonly HighlightItem[] = [
+const PILLARS = [
   {
+    step: "01",
     title: "Real-Time Attendance Tracking",
-    description: "Accurate daily check-ins, check-outs, and shift logs.",
-    icon: Clock,
+    description: "Server-timestamped check-ins, check-outs, and shift logs.",
   },
   {
+    step: "02",
     title: "Simplified Leave Management",
-    description: "Transparent leave balances and streamlined approvals.",
-    icon: CalendarCheck,
+    description: "Automated leave balances and structured approval queues.",
   },
   {
+    step: "03",
     title: "Role-Based Workforce Access",
-    description: "Dedicated permissions for Admin, HR, and Employee teams.",
-    icon: ShieldCheck,
+    description: "Database-verified Admin, HR, and Employee permissions.",
   },
-];
+] as const;
 
 export function AuthLayout({ children }: AuthLayoutProps) {
   return (
-    <div className="grid min-h-screen bg-background lg:grid-cols-12">
-      <aside className="hidden flex-col justify-between bg-foreground px-10 py-10 text-white lg:col-span-5 lg:flex xl:px-14">
-        <div>
+    <div className="grid min-h-screen bg-editorial-warm lg:grid-cols-12">
+      <aside className="relative hidden flex-col justify-between overflow-hidden bg-editorial-dark px-10 py-10 text-white lg:col-span-5 lg:flex xl:px-14">
+        {/* Sunset glow & subtle architectural grid */}
+        <div
+          className="sunset-dark-glow pointer-events-none absolute inset-0"
+          aria-hidden="true"
+        />
+        <div
+          className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.035)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.035)_1px,transparent_1px)] bg-[size:36px_36px]"
+          aria-hidden="true"
+        />
+
+        {/* Top Bar */}
+        <div className="relative flex items-center justify-between gap-4">
           <Link
             href="/"
-            className="inline-flex items-center gap-2.5 text-white transition-opacity hover:opacity-90"
+            className="inline-flex items-center gap-2.5 text-white transition-opacity hover:opacity-85"
           >
-            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-white">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-amber-400 to-orange-600 text-editorial-dark shadow-xs">
               <Clock className="h-5 w-5" aria-hidden="true" />
             </span>
             <span className="text-lg font-bold tracking-tight">
@@ -54,73 +53,78 @@ export function AuthLayout({ children }: AuthLayoutProps) {
             </span>
           </Link>
 
-          <div className="mt-12">
-            <h1 className="text-3xl font-bold tracking-tight text-white xl:text-4xl">
-              Welcome to AttendEase
-            </h1>
-            <p className="mt-3 max-w-md text-base leading-7 text-slate-300">
-              One secure platform for smarter workforce management.
-            </p>
-          </div>
-
-          <ul className="mt-10 space-y-5">
-            {HIGHLIGHTS.map((item) => {
-              const Icon = item.icon;
-              return (
-                <li key={item.title} className="flex items-start gap-3.5">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white/10 text-blue-400">
-                    <Icon className="h-4 w-4" aria-hidden="true" />
-                  </div>
-                  <div>
-                    <p className="text-sm font-semibold text-white">
-                      {item.title}
-                    </p>
-                    <p className="mt-0.5 text-xs leading-5 text-slate-400">
-                      {item.description}
-                    </p>
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
+          <Link
+            href="/"
+            className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.05] px-3 py-1.5 text-xs font-medium text-slate-300 transition-colors hover:border-white/30 hover:text-white"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+            Home
+          </Link>
         </div>
 
-        <div className="mt-10 rounded-xl border border-white/10 bg-white/5 p-4">
-          <div className="flex items-center justify-between text-xs">
-            <span className="font-medium text-slate-200">
-              Workspace Snapshot
+        {/* Center Editorial Headline + Vertical Connected Timeline */}
+        <div className="relative my-auto py-10">
+          <h1 className="text-3xl font-bold tracking-tight text-white xl:text-4xl xl:leading-[1.12]">
+            Welcome to{" "}
+            <span className="bg-gradient-to-r from-amber-300 via-orange-400 to-amber-200 bg-clip-text text-transparent">
+              AttendEase
             </span>
-            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2 py-0.5 text-[11px] font-medium text-emerald-300">
-              <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
-              Active Shift
-            </span>
-          </div>
+          </h1>
+          <p className="mt-3 max-w-md text-sm leading-6 text-slate-300 xl:text-base">
+            One secure platform for smarter workforce management.
+          </p>
 
-          <div className="mt-3 grid grid-cols-3 gap-2.5 text-left">
-            <div className="rounded-lg bg-white/5 p-2.5">
-              <p className="text-[11px] text-slate-400">Check-In</p>
-              <p className="mt-0.5 text-sm font-semibold text-white">09:00 AM</p>
-            </div>
-            <div className="rounded-lg bg-white/5 p-2.5">
-              <p className="text-[11px] text-slate-400">Worked</p>
-              <p className="mt-0.5 text-sm font-semibold text-white">8h 15m</p>
-            </div>
-            <div className="rounded-lg bg-white/5 p-2.5">
-              <p className="text-[11px] text-slate-400">Leaves</p>
-              <p className="mt-0.5 text-sm font-semibold text-white">14 Days</p>
-            </div>
+          <ol className="relative mt-10 space-y-6 before:absolute before:bottom-3 before:left-[15px] before:top-3 before:w-px before:bg-gradient-to-b before:from-amber-400/60 before:via-orange-500/40 before:to-transparent">
+            {PILLARS.map((item) => (
+              <li
+                key={item.step}
+                className="group relative flex items-start gap-4 pl-1"
+              >
+                <span className="relative z-10 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-amber-400/40 bg-editorial-dark font-mono text-[11px] font-bold text-amber-300 transition-colors duration-200 group-hover:border-amber-300 group-hover:bg-amber-400 group-hover:text-editorial-dark">
+                  {item.step}
+                </span>
+                <div className="pt-0.5">
+                  <p className="text-sm font-semibold tracking-tight text-white">
+                    {item.title}
+                  </p>
+                  <p className="mt-0.5 text-xs leading-5 text-slate-400">
+                    {item.description}
+                  </p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
+
+        {/* Minimalist Bottom Trust Dock */}
+        <div className="relative flex items-center justify-between gap-3 rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-3 text-xs backdrop-blur-sm">
+          <div className="flex items-center gap-2.5 text-slate-200">
+            <ShieldCheck
+              className="h-4 w-4 shrink-0 text-amber-400"
+              aria-hidden="true"
+            />
+            <span className="font-medium">HttpOnly Session · RBAC Active</span>
           </div>
+          <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-emerald-300">
+            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400" />
+            Online
+          </span>
         </div>
       </aside>
 
-      <main className="flex flex-col justify-center px-4 py-10 sm:px-6 lg:col-span-7 lg:px-12">
-        <div className="mx-auto mb-6 flex w-full max-w-md items-center justify-center lg:hidden">
+      <main className="relative flex flex-col justify-center overflow-hidden px-4 py-10 sm:px-6 lg:col-span-7 lg:px-12">
+        <div
+          className="sunset-mesh-glow pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full opacity-45 blur-2xl"
+          aria-hidden="true"
+        />
+
+        <div className="relative mx-auto mb-6 flex w-full max-w-md items-center justify-center lg:hidden">
           <Link
             href="/"
-            className="inline-flex items-center gap-2.5 text-foreground"
+            className="inline-flex items-center gap-2.5 text-editorial-dark"
           >
-            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-white">
-              <Clock className="h-5 w-5" aria-hidden="true" />
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-editorial-dark text-white">
+              <Clock className="h-5 w-5 text-amber-400" aria-hidden="true" />
             </span>
             <span className="text-lg font-bold tracking-tight">
               {siteConfig.name}
@@ -128,7 +132,7 @@ export function AuthLayout({ children }: AuthLayoutProps) {
           </Link>
         </div>
 
-        <div className="mx-auto w-full max-w-md rounded-2xl border border-border bg-surface p-6 shadow-sm sm:p-8">
+        <div className="relative mx-auto w-full max-w-md rounded-2xl border border-stone-200/90 bg-white/95 p-6 shadow-lg backdrop-blur-sm sm:p-8">
           {children}
         </div>
       </main>

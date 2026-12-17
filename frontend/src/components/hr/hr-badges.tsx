@@ -2,7 +2,7 @@ import { cn } from "@/lib/cn";
 import type {
   AttendanceStatus,
   LeaveStatus,
-  LeaveType,
+  LeaveTypeSummary,
 } from "@/types/hr.types";
 
 const ATTENDANCE_STYLES: Record<
@@ -27,7 +27,7 @@ const ATTENDANCE_STYLES: Record<
   },
   ON_LEAVE: {
     label: "On Leave",
-    className: "bg-blue-50 text-primary ring-1 ring-blue-200",
+    className: "bg-orange-50 text-accent-orange ring-1 ring-orange-200",
   },
   PENDING: {
     label: "Pending",
@@ -69,6 +69,10 @@ const LEAVE_STATUS_STYLES: Record<
     label: "Rejected",
     className: "bg-red-50 text-red-700 ring-1 ring-red-200",
   },
+  CANCELLED: {
+    label: "Cancelled",
+    className: "bg-stone-100 text-stone-600 ring-1 ring-stone-200",
+  },
 };
 
 export function LeaveStatusBadge({ status }: { status: LeaveStatus }) {
@@ -85,16 +89,16 @@ export function LeaveStatusBadge({ status }: { status: LeaveStatus }) {
   );
 }
 
-const LEAVE_TYPE_LABELS: Record<LeaveType, string> = {
-  ANNUAL: "Annual Leave",
-  SICK: "Sick Leave",
-  CASUAL: "Casual Leave",
-};
-
-export function LeaveTypeBadge({ leaveType }: { leaveType: LeaveType }) {
+export function LeaveTypeBadge({
+  leaveType,
+}: {
+  leaveType: LeaveTypeSummary | string;
+}) {
+  const label =
+    typeof leaveType === "string" ? leaveType : leaveType?.name ?? "Leave";
   return (
-    <span className="inline-flex items-center rounded-md bg-slate-100 px-2 py-0.5 text-xs font-medium text-foreground">
-      {LEAVE_TYPE_LABELS[leaveType]}
+    <span className="inline-flex items-center rounded-md bg-stone-100 px-2 py-0.5 text-xs font-medium text-foreground ring-1 ring-stone-200/70">
+      {label}
     </span>
   );
 }
