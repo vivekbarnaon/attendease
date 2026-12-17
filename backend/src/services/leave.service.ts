@@ -1,6 +1,7 @@
 import { env } from "../config/env.js";
 import { prisma } from "../config/prisma.js";
-import type { Prisma, Role } from "../generated/prisma/client.js";
+import type { LeaveType, Prisma, Role } from "../generated/prisma/client.js";
+import { TtlCache } from "../utils/memoryCache.js";
 import { getOrCreateAttendancePolicy } from "./attendance.service.js";
 import { recordAuditLog } from "./audit.service.js";
 import { dispatchWorkflowEmailsNonBlocking } from "./email.service.js";
@@ -194,13 +195,28 @@ async function ensureSingleLeaveBalance(
   });
 }
 
+const leaveTypesCache = new TtlCache<LeaveType[]>(5 * 60 * 1000, 10);
+
+export function invalidateLeaveTypesCache(): void {
+  leaveTypesCache.clear();
+}
+
 export async function listLeaveTypes(includeInactive = false) {
+  const cacheKey = includeInactive ? "all" : "active";
+  const cached = leaveTypesCache.get(cacheKey);
+  if (cached) {
+    return cached;
+  }
+
   await ensureLeaveTypesSeeded(prisma);
 
-  return prisma.leaveType.findMany({
+  const rows = await prisma.leaveType.findMany({
     where: includeInactive ? undefined : { isActive: true },
     orderBy: [{ isActive: "desc" }, { name: "asc" }],
   });
+
+  leaveTypesCache.set(cacheKey, rows);
+  return rows;
 }
 
 export async function createLeaveTypePolicy(
@@ -235,7 +251,7 @@ export async function createLeaveTypePolicy(
     );
   }
 
-  return prisma.$transaction(async (tx) => {
+  const createdLeaveType = await prisma.$transaction(async (tx) => {
     const created = await tx.leaveType.create({
       data: {
         code: normalizedCode,
@@ -287,6 +303,9 @@ export async function createLeaveTypePolicy(
 
     return created;
   });
+
+  invalidateLeaveTypesCache();
+  return createdLeaveType;
 }
 
 export async function updateLeaveTypePolicy(
@@ -300,7 +319,7 @@ export async function updateLeaveTypePolicy(
     policy.timezone
   ).getUTCFullYear();
 
-  return prisma.$transaction(async (tx) => {
+  const updatedLeaveType = await prisma.$transaction(async (tx) => {
     const existing = await tx.leaveType.findUnique({
       where: { id: leaveTypeId },
     });
@@ -411,6 +430,9 @@ export async function updateLeaveTypePolicy(
 
     return updated;
   });
+
+  invalidateLeaveTypesCache();
+  return updatedLeaveType;
 }
 
 export async function getMyLeaveBalances(userId: string) {

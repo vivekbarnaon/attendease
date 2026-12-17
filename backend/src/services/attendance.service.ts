@@ -6,6 +6,7 @@ import { dispatchWorkflowEmailsNonBlocking } from "./email.service.js";
 import { createNotifications } from "./notification.service.js";
 import { env } from "../config/env.js";
 import { AppError } from "../utils/AppError.js";
+import { TtlCache } from "../utils/memoryCache.js";
 import {
   calculateWorkingMinutes,
   determineAttendanceStatus,
@@ -35,7 +36,16 @@ const attendanceUserSelect = {
   },
 } as const;
 
-export async function getOrCreateAttendancePolicy() {
+const ATTENDANCE_POLICY_CACHE_KEY = "DEFAULT";
+const attendancePolicyCache = new TtlCache<
+  Awaited<ReturnType<typeof loadOrCreateAttendancePolicy>>
+>(5 * 60 * 1000, 5);
+
+export function invalidateAttendancePolicyCache(): void {
+  attendancePolicyCache.delete(ATTENDANCE_POLICY_CACHE_KEY);
+}
+
+async function loadOrCreateAttendancePolicy() {
   const existing = await prisma.attendancePolicy.findUnique({
     where: { key: "DEFAULT" },
   });
@@ -65,6 +75,17 @@ export async function getOrCreateAttendancePolicy() {
     }
     throw err;
   }
+}
+
+export async function getOrCreateAttendancePolicy() {
+  const cached = attendancePolicyCache.get(ATTENDANCE_POLICY_CACHE_KEY);
+  if (cached) {
+    return cached;
+  }
+
+  const policy = await loadOrCreateAttendancePolicy();
+  attendancePolicyCache.set(ATTENDANCE_POLICY_CACHE_KEY, policy);
+  return policy;
 }
 
 export async function updateAttendancePolicy(
@@ -187,6 +208,8 @@ export async function updateAttendancePolicy(
 
     return row;
   });
+
+  attendancePolicyCache.set(ATTENDANCE_POLICY_CACHE_KEY, updated);
 
   return updated;
 }

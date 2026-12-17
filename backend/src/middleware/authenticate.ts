@@ -2,6 +2,7 @@ import type { NextFunction, Request, Response } from "express";
 import { prisma } from "../config/prisma.js";
 import { AppError } from "../utils/AppError.js";
 import { AUTH_COOKIE_NAME, verifyAuthToken } from "../utils/jwt.js";
+import { TtlCache } from "../utils/memoryCache.js";
 
 export const safeUserSelect = {
   id: true,
@@ -23,6 +24,30 @@ export const safeUserSelect = {
   updatedAt: true,
 } as const;
 
+type CachedAuthUser = NonNullable<
+  Awaited<ReturnType<typeof fetchAuthUserById>>
+>;
+
+const authUserCache = new TtlCache<CachedAuthUser>(20_000, 1000);
+
+async function fetchAuthUserById(userId: string) {
+  return prisma.user.findUnique({
+    where: { id: userId },
+    select: {
+      ...safeUserSelect,
+      tokenVersion: true,
+    },
+  });
+}
+
+export function invalidateAuthUserCache(userId: string): void {
+  authUserCache.delete(userId);
+}
+
+export function clearAuthUserCache(): void {
+  authUserCache.clear();
+}
+
 export async function authenticate(
   req: Request,
   _res: Response,
@@ -37,19 +62,21 @@ export async function authenticate(
 
     const decoded = verifyAuthToken(rawToken);
 
-    const user = await prisma.user.findUnique({
-      where: { id: decoded.sub },
-      select: {
-        ...safeUserSelect,
-        tokenVersion: true,
-      },
-    });
+    let user = authUserCache.get(decoded.sub);
+    if (!user) {
+      const fetched = await fetchAuthUserById(decoded.sub);
+      if (fetched) {
+        authUserCache.set(decoded.sub, fetched);
+        user = fetched;
+      }
+    }
 
     if (!user) {
       throw new AppError("Authentication failed. User account not found.", 401);
     }
 
     if (user.tokenVersion !== decoded.tokenVersion) {
+      authUserCache.delete(decoded.sub);
       throw new AppError(
         "Session has expired or been invalidated. Please sign in again.",
         401

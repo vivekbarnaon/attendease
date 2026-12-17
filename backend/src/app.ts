@@ -7,6 +7,7 @@ import { getAllowedOrigins } from "./config/env.js";
 import { AppError } from "./utils/AppError.js";
 import apiRouter from "./routes/index.js";
 import { csrfOriginCheck } from "./middleware/csrf.middleware.js";
+import { cacheControlMiddleware } from "./middleware/cache.middleware.js";
 import { compressionMiddleware } from "./middleware/compression.middleware.js";
 import { requestLogger } from "./middleware/logger.middleware.js";
 import {
@@ -39,6 +40,7 @@ app.use(
 );
 
 app.use(compressionMiddleware);
+app.use(cacheControlMiddleware);
 
 const apiRateLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,

@@ -1,5 +1,8 @@
 import { prisma } from "../config/prisma.js";
-import { safeUserSelect } from "../middleware/authenticate.js";
+import {
+  invalidateAuthUserCache,
+  safeUserSelect,
+} from "../middleware/authenticate.js";
 import { AppError } from "../utils/AppError.js";
 import { getOrCreateAttendancePolicy } from "./attendance.service.js";
 import { ensureUserYearBalances } from "./leave.service.js";
@@ -255,6 +258,8 @@ export async function updateEmployeeProfile(
     },
     select: safeUserSelect,
   });
+
+  invalidateAuthUserCache(userId);
 
   return updatedUser;
 }

@@ -1,6 +1,9 @@
 import { env } from "../config/env.js";
 import { prisma } from "../config/prisma.js";
-import { safeUserSelect } from "../middleware/authenticate.js";
+import {
+  invalidateAuthUserCache,
+  safeUserSelect,
+} from "../middleware/authenticate.js";
 import type { SafeUser } from "../types/auth.types.js";
 import { AppError } from "../utils/AppError.js";
 import {
@@ -273,6 +276,8 @@ export async function acceptInvitation(
     return user;
   });
 
+  invalidateAuthUserCache(invitation.userId);
+
   dispatchWorkflowEmailsNonBlocking([
     {
       to: activatedUser.email,
@@ -400,6 +405,8 @@ export async function updateUserStatus(
 
     return user;
   });
+
+  invalidateAuthUserCache(targetUserId);
 
   dispatchWorkflowEmailsNonBlocking([
     {

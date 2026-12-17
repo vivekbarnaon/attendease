@@ -1,5 +1,6 @@
 import { env } from "../config/env.js";
 import { prisma } from "../config/prisma.js";
+import { invalidateAuthUserCache } from "../middleware/authenticate.js";
 import { safeUserSelect } from "../middleware/authenticate.js";
 import type { SafeUser } from "../types/auth.types.js";
 import { AppError } from "../utils/AppError.js";
@@ -196,4 +197,6 @@ export async function resetPasswordWithToken(
       },
     });
   });
+
+  invalidateAuthUserCache(resetRecord.userId);
 }
