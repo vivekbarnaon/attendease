@@ -16,9 +16,12 @@ export interface AttendancePolicy {
   workStartTime: string | null;
   workEndTime: string | null;
   gracePeriodMinutes: number;
+  expectedDailyMinutes: number | null;
   minFullDayMinutes: number | null;
   minHalfDayMinutes: number;
   breakMinutes: number;
+  weeklyWorkingDays: number[];
+  allowOvernightShifts: boolean;
   updatedAt: string;
 }
 
@@ -222,9 +225,12 @@ export interface UpdateAttendancePolicyPayload {
   workStartTime?: string | null;
   workEndTime?: string | null;
   gracePeriodMinutes?: number;
+  expectedDailyMinutes?: number | null;
   minFullDayMinutes?: number | null;
   minHalfDayMinutes?: number;
   breakMinutes?: number;
+  weeklyWorkingDays?: number[];
+  allowOvernightShifts?: boolean;
 }
 
 export interface LeaveBalanceItem {

@@ -3,7 +3,7 @@ import { cn } from "@/lib/cn";
 
 interface AdminStatCardProps {
   label: string;
-  value: number;
+  value: string | number;
   helperText: string;
   icon: LucideIcon;
   tone?: "blue" | "emerald" | "slate" | "amber";

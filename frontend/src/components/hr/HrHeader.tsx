@@ -29,6 +29,14 @@ const HR_ROUTE_TITLES: Record<string, { title: string; subtitle: string }> = {
     title: "Leave Management",
     subtitle: "Review and process employee leave applications.",
   },
+  "/hr/working-hours": {
+    title: "Workforce Working Hours",
+    subtitle: "Monitor completed work duration, department totals, and employee averages.",
+  },
+  "/hr/reports": {
+    title: "Workforce Reports",
+    subtitle: "Attendance trends, late arrivals, working hours analytics, and CSV export.",
+  },
   "/hr/my-attendance": {
     title: "My Attendance",
     subtitle: "Mark your daily check-in/out and track personal working hours.",

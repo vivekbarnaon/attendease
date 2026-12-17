@@ -40,7 +40,11 @@ const ADMIN_NAV_ITEMS: readonly SidebarNavItem[] = [
     href: "/admin/leaves",
     icon: CalendarClock,
   },
-  { label: "Reports & Analytics", icon: BarChart3, comingSoon: true },
+  {
+    label: "Reports & Analytics",
+    href: "/admin/reports",
+    icon: BarChart3,
+  },
   { label: "Audit Logs", icon: FileText, comingSoon: true },
   { label: "Settings", icon: Settings, comingSoon: true },
 ];

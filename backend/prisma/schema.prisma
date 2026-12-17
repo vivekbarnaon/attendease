@@ -122,17 +122,20 @@ model Attendance {
 }
 
 model AttendancePolicy {
-  id                 String   @id @default(uuid())
-  key                String   @unique @default("DEFAULT")
-  timezone           String   @default("Asia/Kolkata")
-  workStartTime      String?
-  workEndTime        String?
-  gracePeriodMinutes Int      @default(15)
-  minFullDayMinutes  Int?
-  minHalfDayMinutes  Int      @default(240)
-  breakMinutes       Int      @default(0)
-  createdAt          DateTime @default(now())
-  updatedAt          DateTime @updatedAt
+  id                   String   @id @default(uuid())
+  key                  String   @unique @default("DEFAULT")
+  timezone             String   @default("Asia/Kolkata")
+  workStartTime        String?
+  workEndTime          String?
+  gracePeriodMinutes   Int      @default(15)
+  expectedDailyMinutes Int?
+  minFullDayMinutes    Int?
+  minHalfDayMinutes    Int      @default(240)
+  breakMinutes         Int      @default(0)
+  weeklyWorkingDays    Int[]    @default([])
+  allowOvernightShifts Boolean  @default(false)
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
 }
 
 model AuditLog {

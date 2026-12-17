@@ -35,8 +35,8 @@ const WORKFORCE_NAV: readonly HrNavItem[] = [
   { label: "Employee Management", href: "/hr/employees", icon: Users },
   { label: "Attendance Management", href: "/hr/attendance", icon: CalendarCheck },
   { label: "Leave Management", href: "/hr/leaves", icon: CalendarClock },
-  { label: "Working Hours", icon: Timer, comingSoon: true },
-  { label: "Reports", icon: BarChart3, comingSoon: true },
+  { label: "Working Hours", href: "/hr/working-hours", icon: Timer },
+  { label: "Reports", href: "/hr/reports", icon: BarChart3 },
 ];
 
 const PERSONAL_NAV: readonly HrNavItem[] = [

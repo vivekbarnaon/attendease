@@ -32,6 +32,11 @@ const ROUTE_TITLES: Record<string, { title: string; subtitle: string }> = {
     subtitle:
       "Monitor organization-wide leave usage, balances, and configurable policies.",
   },
+  "/admin/reports": {
+    title: "Reports & Analytics",
+    subtitle:
+      "Organization-wide attendance trends, working-hour metrics, and CSV exports.",
+  },
 };
 
 export function AdminHeader({

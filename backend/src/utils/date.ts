@@ -9,9 +9,12 @@ export interface AttendancePolicyConfig {
   workStartTime: string | null;
   workEndTime: string | null;
   gracePeriodMinutes: number;
+  expectedDailyMinutes?: number | null;
   minFullDayMinutes: number | null;
   minHalfDayMinutes: number;
   breakMinutes: number;
+  weeklyWorkingDays?: number[];
+  allowOvernightShifts?: boolean;
 }
 
 export function isValidTimeZone(timeZone: string): boolean {
@@ -87,6 +90,19 @@ export function addDaysUtc(date: Date, days: number): Date {
 
 export function countInclusiveDays(startDate: Date, endDate: Date): number {
   return Math.round((endDate.getTime() - startDate.getTime()) / MS_PER_DAY) + 1;
+}
+
+/**
+ * Returns ISO weekday number: 1 (Monday) .. 7 (Sunday) for a UTC date-only Date.
+ */
+export function getIsoWeekdayUtc(date: Date): number {
+  const day = date.getUTCDay();
+  return day === 0 ? 7 : day;
+}
+
+export function getStartOfWeekMondayUtc(date: Date): Date {
+  const isoDay = getIsoWeekdayUtc(date);
+  return addDaysUtc(date, -(isoDay - 1));
 }
 
 export function calculateWorkingMinutes(
