@@ -84,6 +84,11 @@ export async function updateAttendancePolicy(
     }
   }
 
+  const deduplicatedWorkingDays =
+    input.weeklyWorkingDays !== undefined
+      ? Array.from(new Set(input.weeklyWorkingDays)).sort((a, b) => a - b)
+      : undefined;
+
   const updated = await prisma.$transaction(async (tx) => {
     const row = await tx.attendancePolicy.update({
       where: { key: "DEFAULT" },
@@ -98,6 +103,9 @@ export async function updateAttendancePolicy(
         ...(input.gracePeriodMinutes !== undefined
           ? { gracePeriodMinutes: input.gracePeriodMinutes }
           : {}),
+        ...(input.expectedDailyMinutes !== undefined
+          ? { expectedDailyMinutes: input.expectedDailyMinutes }
+          : {}),
         ...(input.minFullDayMinutes !== undefined
           ? { minFullDayMinutes: input.minFullDayMinutes }
           : {}),
@@ -106,6 +114,12 @@ export async function updateAttendancePolicy(
           : {}),
         ...(input.breakMinutes !== undefined
           ? { breakMinutes: input.breakMinutes }
+          : {}),
+        ...(deduplicatedWorkingDays !== undefined
+          ? { weeklyWorkingDays: deduplicatedWorkingDays }
+          : {}),
+        ...(input.allowOvernightShifts !== undefined
+          ? { allowOvernightShifts: input.allowOvernightShifts }
           : {}),
       },
     });
@@ -121,18 +135,24 @@ export async function updateAttendancePolicy(
           workStartTime: current.workStartTime,
           workEndTime: current.workEndTime,
           gracePeriodMinutes: current.gracePeriodMinutes,
+          expectedDailyMinutes: current.expectedDailyMinutes,
           minFullDayMinutes: current.minFullDayMinutes,
           minHalfDayMinutes: current.minHalfDayMinutes,
           breakMinutes: current.breakMinutes,
+          weeklyWorkingDays: current.weeklyWorkingDays,
+          allowOvernightShifts: current.allowOvernightShifts,
         },
         updated: {
           timezone: row.timezone,
           workStartTime: row.workStartTime,
           workEndTime: row.workEndTime,
           gracePeriodMinutes: row.gracePeriodMinutes,
+          expectedDailyMinutes: row.expectedDailyMinutes,
           minFullDayMinutes: row.minFullDayMinutes,
           minHalfDayMinutes: row.minHalfDayMinutes,
           breakMinutes: row.breakMinutes,
+          weeklyWorkingDays: row.weeklyWorkingDays,
+          allowOvernightShifts: row.allowOvernightShifts,
         },
       },
     });
@@ -264,6 +284,16 @@ export async function checkOutUser(userId: string) {
 
     if (record.checkOut) {
       throw new AppError("You have already checked out today.", 409);
+    }
+
+    if (!policy.allowOvernightShifts) {
+      const checkInDay = getDateOnlyInTimezone(record.checkIn, policy.timezone);
+      if (checkInDay.getTime() !== today.getTime()) {
+        throw new AppError(
+          "Overnight shifts spanning multiple calendar days are disabled by company work policy.",
+          400
+        );
+      }
     }
 
     const workingMinutes = calculateWorkingMinutes(
@@ -779,6 +809,17 @@ export async function updateAttendanceRecord(
         "Check-out time cannot be earlier than check-in time.",
         400
       );
+    }
+
+    if (nextCheckIn && nextCheckOut && !policy.allowOvernightShifts) {
+      const inDay = getDateOnlyInTimezone(nextCheckIn, policy.timezone);
+      const outDay = getDateOnlyInTimezone(nextCheckOut, policy.timezone);
+      if (inDay.getTime() !== outDay.getTime()) {
+        throw new AppError(
+          "Overnight shifts spanning multiple calendar days are disabled by company work policy.",
+          400
+        );
+      }
     }
 
     const nextWorkingMinutes =
