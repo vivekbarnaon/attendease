@@ -5,7 +5,6 @@ import type {
   LeaveDetailData,
   LeaveRequestRecord,
   LeaveTypeConfig,
-  MyNotificationsData,
   UpdateLeaveTypePayload,
 } from "@/types/hr.types";
 
@@ -107,22 +106,8 @@ export async function cancelLeaveApplication(
   };
 }
 
-export async function getMyNotifications(
-  limit = 15
-): Promise<MyNotificationsData> {
-  const res = await axiosInstance.get<ApiSuccess<MyNotificationsData>>(
-    "/notifications/me",
-    { params: { limit } }
-  );
-  return res.data.data;
-}
-
-export async function markNotificationRead(
-  notificationId: string
-): Promise<void> {
-  await axiosInstance.patch(`/notifications/${notificationId}/read`);
-}
-
-export async function markAllNotificationsRead(): Promise<void> {
-  await axiosInstance.patch("/notifications/read-all");
-}
+export {
+  getNotifications as getMyNotifications,
+  markAllNotificationsRead,
+  markNotificationRead,
+} from "@/services/notification.service";

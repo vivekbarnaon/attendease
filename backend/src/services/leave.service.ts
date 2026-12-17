@@ -1,7 +1,9 @@
+import { env } from "../config/env.js";
 import { prisma } from "../config/prisma.js";
 import type { Prisma, Role } from "../generated/prisma/client.js";
 import { getOrCreateAttendancePolicy } from "./attendance.service.js";
 import { recordAuditLog } from "./audit.service.js";
+import { dispatchWorkflowEmailsNonBlocking } from "./email.service.js";
 import { createNotifications } from "./notification.service.js";
 import { AppError } from "../utils/AppError.js";
 import {
@@ -258,6 +260,31 @@ export async function createLeaveTypePolicy(
       },
     });
 
+    const activeStaff = await tx.user.findMany({
+      where: {
+        isActive: true,
+        role: { in: ["EMPLOYEE", "HR"] },
+      },
+      select: { id: true },
+    });
+
+    await createNotifications(
+      tx,
+      activeStaff.map((staff) => ({
+        userId: staff.id,
+        title: `New Leave Policy: ${created.name}`,
+        message: `Admin configured ${created.name} (${created.defaultAllocation} day(s)/year).`,
+        type: "ADMIN_POLICY_UPDATED",
+        entityType: "LEAVE_POLICY",
+        entityId: created.id,
+        metadata: {
+          code: created.code,
+          defaultAllocation: created.defaultAllocation,
+        },
+        eventKey: `leave-policy-created:${created.id}`,
+      }))
+    );
+
     return created;
   });
 }
@@ -356,6 +383,31 @@ export async function updateLeaveTypePolicy(
         },
       },
     });
+
+    const activeStaff = await tx.user.findMany({
+      where: {
+        isActive: true,
+        role: { in: ["EMPLOYEE", "HR"] },
+      },
+      select: { id: true },
+    });
+
+    await createNotifications(
+      tx,
+      activeStaff.map((staff) => ({
+        userId: staff.id,
+        title: `Leave Policy Updated: ${updated.name}`,
+        message: `Annual allocation for ${updated.name} is now ${updated.defaultAllocation} day(s)${updated.isActive ? "" : " (currently inactive)"}.`,
+        type: "ADMIN_POLICY_UPDATED",
+        entityType: "LEAVE_POLICY",
+        entityId: updated.id,
+        metadata: {
+          code: updated.code,
+          defaultAllocation: updated.defaultAllocation,
+          isActive: updated.isActive,
+        },
+      }))
+    );
 
     return updated;
   });
@@ -483,7 +535,7 @@ export async function applyLeave(userId: string, input: ApplyLeaveInput) {
 
   const year = startDate.getUTCFullYear();
 
-  return prisma.$transaction(async (tx) => {
+  const result = await prisma.$transaction(async (tx) => {
     await ensureLeaveTypesSeeded(tx);
 
     const leaveType = await tx.leaveType.findUnique({
@@ -515,7 +567,7 @@ export async function applyLeave(userId: string, input: ApplyLeaveInput) {
           isActive: true,
           id: { not: userId },
         },
-        select: { id: true },
+        select: { id: true, name: true, email: true },
       }),
     ]);
 
@@ -550,6 +602,9 @@ export async function applyLeave(userId: string, input: ApplyLeaveInput) {
       },
     });
 
+    const startIso = formatDateOnlyIso(startDate);
+    const endIso = formatDateOnlyIso(endDate);
+
     await recordAuditLog(tx, {
       actorId: userId,
       targetUserId: userId,
@@ -559,8 +614,8 @@ export async function applyLeave(userId: string, input: ApplyLeaveInput) {
       metadata: {
         leaveTypeCode: leaveType.code,
         leaveTypeName: leaveType.name,
-        startDate: formatDateOnlyIso(startDate),
-        endDate: formatDateOnlyIso(endDate),
+        startDate: startIso,
+        endDate: endIso,
         totalDays,
       },
     });
@@ -570,15 +625,48 @@ export async function applyLeave(userId: string, input: ApplyLeaveInput) {
       activeHrUsers.map((hrUser) => ({
         userId: hrUser.id,
         title: "New Leave Application",
-        message: `${applicant?.name ?? "An employee"} requested ${totalDays} day(s) of ${leaveType.name} (${formatDateOnlyIso(startDate)} to ${formatDateOnlyIso(endDate)}).`,
+        message: `${applicant?.name ?? "An employee"} requested ${totalDays} day(s) of ${leaveType.name} (${startIso} to ${endIso}).`,
         type: "LEAVE_APPLIED",
         entityType: "LEAVE_REQUEST",
         entityId: created.id,
+        metadata: {
+          leaveTypeCode: leaveType.code,
+          leaveTypeName: leaveType.name,
+          startDate: startIso,
+          endDate: endIso,
+          totalDays,
+        },
+        eventKey: `leave-applied:${created.id}`,
       }))
     );
 
-    return created;
+    return {
+      created,
+      applicantName: applicant?.name ?? "An employee",
+      leaveTypeName: leaveType.name,
+      startIso,
+      endIso,
+      activeHrUsers,
+    };
   });
+
+  dispatchWorkflowEmailsNonBlocking(
+    result.activeHrUsers.map((hrUser) => ({
+      to: hrUser.email,
+      recipientName: hrUser.name,
+      subject: `AttendEase — New Leave Request from ${result.applicantName}`,
+      badgeLabel: "Leave Request",
+      heading: "New Leave Application Submitted",
+      bodyLines: [
+        `${result.applicantName} submitted a ${result.leaveTypeName} application for ${totalDays} day(s) (${result.startIso} to ${result.endIso}).`,
+        "Open HR Leave Management to review and approve or reject this application.",
+      ],
+      actionLabel: "Review Leave Requests",
+      actionUrl: `${env.FRONTEND_URL}/hr/leaves`,
+    }))
+  );
+
+  return result.created;
 }
 
 export async function getWorkforceLeaves(
@@ -869,7 +957,7 @@ export async function approveLeaveRequest(
   reviewerId: string,
   leaveId: string
 ) {
-  return prisma.$transaction(async (tx) => {
+  const updatedRequest = await prisma.$transaction(async (tx) => {
     const leave = await tx.leaveRequest.findUnique({
       where: { id: leaveId },
       include: {
@@ -952,7 +1040,7 @@ export async function approveLeaveRequest(
       },
     });
 
-    const updatedRequest = await tx.leaveRequest.findUniqueOrThrow({
+    const refreshed = await tx.leaveRequest.findUniqueOrThrow({
       where: { id: leave.id },
       include: {
         leaveType: {
@@ -987,19 +1075,49 @@ export async function approveLeaveRequest(
       },
     });
 
+    const startIso = formatDateOnlyIso(leave.startDate);
+    const endIso = formatDateOnlyIso(leave.endDate);
+
     await createNotifications(tx, [
       {
         userId: leave.userId,
         title: "Leave Application Approved",
-        message: `Your ${leave.leaveType.name} request (${formatDateOnlyIso(leave.startDate)} to ${formatDateOnlyIso(leave.endDate)}) has been approved.`,
+        message: `Your ${leave.leaveType.name} request (${startIso} to ${endIso}) has been approved.`,
         type: "LEAVE_APPROVED",
         entityType: "LEAVE_REQUEST",
         entityId: leave.id,
+        metadata: {
+          leaveTypeName: leave.leaveType.name,
+          startDate: startIso,
+          endDate: endIso,
+          totalDays: leave.totalDays,
+        },
+        eventKey: `leave-reviewed:${leave.id}:APPROVED`,
       },
     ]);
 
-    return updatedRequest;
+    return refreshed;
   });
+
+  const targetPath =
+    updatedRequest.user.role === "HR" ? "/hr/my-leave" : "/employee/leave";
+  dispatchWorkflowEmailsNonBlocking([
+    {
+      to: updatedRequest.user.email,
+      recipientName: updatedRequest.user.name,
+      subject: `AttendEase — Leave Approved (${updatedRequest.leaveType.name})`,
+      badgeLabel: "Leave Approved",
+      heading: "Your Leave Request Was Approved",
+      bodyLines: [
+        `Your ${updatedRequest.leaveType.name} request for ${updatedRequest.totalDays} day(s) (${formatDateOnlyIso(updatedRequest.startDate)} to ${formatDateOnlyIso(updatedRequest.endDate)}) has been approved.`,
+        "Your updated leave balance is available inside AttendEase.",
+      ],
+      actionLabel: "View Leave History",
+      actionUrl: `${env.FRONTEND_URL}${targetPath}`,
+    },
+  ]);
+
+  return updatedRequest;
 }
 
 export async function rejectLeaveRequest(
@@ -1007,7 +1125,7 @@ export async function rejectLeaveRequest(
   leaveId: string,
   rejectionReason: string
 ) {
-  return prisma.$transaction(async (tx) => {
+  const updatedRequest = await prisma.$transaction(async (tx) => {
     const leave = await tx.leaveRequest.findUnique({
       where: { id: leaveId },
       include: {
@@ -1059,7 +1177,7 @@ export async function rejectLeaveRequest(
       );
     }
 
-    const updatedRequest = await tx.leaveRequest.findUniqueOrThrow({
+    const refreshed = await tx.leaveRequest.findUniqueOrThrow({
       where: { id: leave.id },
       include: {
         leaveType: {
@@ -1091,26 +1209,56 @@ export async function rejectLeaveRequest(
       },
     });
 
+    const startIso = formatDateOnlyIso(leave.startDate);
+    const endIso = formatDateOnlyIso(leave.endDate);
+
     await createNotifications(tx, [
       {
         userId: leave.userId,
         title: "Leave Application Rejected",
-        message: `Your ${leave.leaveType.name} request (${formatDateOnlyIso(leave.startDate)} to ${formatDateOnlyIso(leave.endDate)}) was rejected: ${rejectionReason}`,
+        message: `Your ${leave.leaveType.name} request (${startIso} to ${endIso}) was rejected: ${rejectionReason}`,
         type: "LEAVE_REJECTED",
         entityType: "LEAVE_REQUEST",
         entityId: leave.id,
+        metadata: {
+          leaveTypeName: leave.leaveType.name,
+          startDate: startIso,
+          endDate: endIso,
+          rejectionReason,
+        },
+        eventKey: `leave-reviewed:${leave.id}:REJECTED`,
       },
     ]);
 
-    return updatedRequest;
+    return refreshed;
   });
+
+  const targetPath =
+    updatedRequest.user.role === "HR" ? "/hr/my-leave" : "/employee/leave";
+  dispatchWorkflowEmailsNonBlocking([
+    {
+      to: updatedRequest.user.email,
+      recipientName: updatedRequest.user.name,
+      subject: `AttendEase — Leave Request Rejected (${updatedRequest.leaveType.name})`,
+      badgeLabel: "Leave Rejected",
+      heading: "Update on Your Leave Application",
+      bodyLines: [
+        `Your ${updatedRequest.leaveType.name} request (${formatDateOnlyIso(updatedRequest.startDate)} to ${formatDateOnlyIso(updatedRequest.endDate)}) was declined by HR.`,
+        `Reason: ${rejectionReason}`,
+      ],
+      actionLabel: "View Leave History",
+      actionUrl: `${env.FRONTEND_URL}${targetPath}`,
+    },
+  ]);
+
+  return updatedRequest;
 }
 
 export async function cancelLeaveRequest(actorId: string, leaveId: string) {
   const policy = await getOrCreateAttendancePolicy();
   const today = getDateOnlyInTimezone(new Date(), policy.timezone);
 
-  return prisma.$transaction(async (tx) => {
+  const result = await prisma.$transaction(async (tx) => {
     const leave = await tx.leaveRequest.findUnique({
       where: { id: leaveId },
       include: {
@@ -1217,6 +1365,9 @@ export async function cancelLeaveRequest(actorId: string, leaveId: string) {
       },
     });
 
+    const startIso = formatDateOnlyIso(leave.startDate);
+    const endIso = formatDateOnlyIso(leave.endDate);
+
     await recordAuditLog(tx, {
       actorId,
       targetUserId: leave.userId,
@@ -1240,7 +1391,7 @@ export async function cancelLeaveRequest(actorId: string, leaveId: string) {
         isActive: true,
         id: { not: actorId },
       },
-      select: { id: true },
+      select: { id: true, name: true, email: true },
     });
 
     await createNotifications(
@@ -1248,13 +1399,42 @@ export async function cancelLeaveRequest(actorId: string, leaveId: string) {
       activeHrUsers.map((hrUser) => ({
         userId: hrUser.id,
         title: "Leave Application Cancelled",
-        message: `${leave.user.name} cancelled their ${leave.leaveType.name} request (${formatDateOnlyIso(leave.startDate)} to ${formatDateOnlyIso(leave.endDate)}).`,
+        message: `${leave.user.name} cancelled their ${leave.leaveType.name} request (${startIso} to ${endIso}).`,
         type: "LEAVE_CANCELLED",
         entityType: "LEAVE_REQUEST",
         entityId: leave.id,
+        metadata: {
+          leaveTypeName: leave.leaveType.name,
+          startDate: startIso,
+          endDate: endIso,
+          balanceRestored,
+        },
+        eventKey: `leave-cancelled:${leave.id}`,
       }))
     );
 
-    return updatedRequest;
+    return {
+      updatedRequest,
+      activeHrUsers,
+      startIso,
+      endIso,
+    };
   });
+
+  dispatchWorkflowEmailsNonBlocking(
+    result.activeHrUsers.map((hrUser) => ({
+      to: hrUser.email,
+      recipientName: hrUser.name,
+      subject: `AttendEase — Leave Cancelled by ${result.updatedRequest.user.name}`,
+      badgeLabel: "Leave Cancelled",
+      heading: "Leave Application Cancelled",
+      bodyLines: [
+        `${result.updatedRequest.user.name} cancelled their ${result.updatedRequest.leaveType.name} request (${result.startIso} to ${result.endIso}).`,
+      ],
+      actionLabel: "View Leave Queue",
+      actionUrl: `${env.FRONTEND_URL}/hr/leaves`,
+    }))
+  );
+
+  return result.updatedRequest;
 }

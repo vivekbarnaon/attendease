@@ -45,6 +45,10 @@ const HR_ROUTE_TITLES: Record<string, { title: string; subtitle: string }> = {
     title: "My Leave",
     subtitle: "Apply for personal leave and view your remaining balances.",
   },
+  "/hr/notifications": {
+    title: "Notifications",
+    subtitle: "Track leave requests, approvals, attendance updates, and policy alerts.",
+  },
 };
 
 export function HrHeader({

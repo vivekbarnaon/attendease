@@ -339,19 +339,32 @@ export interface UpdateLeaveTypePayload {
   isActive?: boolean;
 }
 
+export type NotificationType =
+  | "USER_INVITED"
+  | "ACCOUNT_STATUS_CHANGED"
+  | "LEAVE_APPLIED"
+  | "LEAVE_APPROVED"
+  | "LEAVE_REJECTED"
+  | "LEAVE_CANCELLED"
+  | "ATTENDANCE_CORRECTED"
+  | "ADMIN_POLICY_UPDATED";
+
 export interface NotificationRecord {
   id: string;
   userId: string;
   title: string;
   message: string;
-  type: string;
+  type: NotificationType;
   entityType: string | null;
   entityId: string | null;
+  metadata?: Record<string, unknown> | null;
   isRead: boolean;
+  readAt?: string | null;
   createdAt: string;
 }
 
 export interface MyNotificationsData {
   unreadCount: number;
   notifications: NotificationRecord[];
+  pagination: PaginationMeta;
 }

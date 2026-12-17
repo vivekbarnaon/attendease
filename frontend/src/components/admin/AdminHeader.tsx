@@ -37,6 +37,11 @@ const ROUTE_TITLES: Record<string, { title: string; subtitle: string }> = {
     subtitle:
       "Organization-wide attendance trends, working-hour metrics, and CSV exports.",
   },
+  "/admin/notifications": {
+    title: "Notifications",
+    subtitle:
+      "Track invitations, account changes, policy updates, and workforce alerts.",
+  },
 };
 
 export function AdminHeader({

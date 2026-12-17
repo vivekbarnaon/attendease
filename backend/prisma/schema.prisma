@@ -36,6 +36,17 @@ enum LeaveStatus {
   CANCELLED
 }
 
+enum NotificationType {
+  USER_INVITED
+  ACCOUNT_STATUS_CHANGED
+  LEAVE_APPLIED
+  LEAVE_APPROVED
+  LEAVE_REJECTED
+  LEAVE_CANCELLED
+  ATTENDANCE_CORRECTED
+  ADMIN_POLICY_UPDATED
+}
+
 model Department {
   id          String   @id @default(uuid())
   name        String   @unique
@@ -215,16 +226,22 @@ model LeaveRequest {
 }
 
 model Notification {
-  id         String   @id @default(uuid())
+  id         String           @id @default(uuid())
   userId     String
-  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user       User             @relation(fields: [userId], references: [id], onDelete: Cascade)
   title      String
   message    String
-  type       String
+  type       NotificationType
   entityType String?
   entityId   String?
-  isRead     Boolean  @default(false)
-  createdAt  DateTime @default(now())
+  metadata   Json?
+  isRead     Boolean          @default(false)
+  readAt     DateTime?
+  eventKey   String?
+  createdAt  DateTime         @default(now())
 
+  @@unique([userId, eventKey])
+  @@index([userId, createdAt])
   @@index([userId, isRead, createdAt])
+  @@index([userId, readAt])
 }

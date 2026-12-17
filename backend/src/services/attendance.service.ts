@@ -2,6 +2,8 @@ import { prisma } from "../config/prisma.js";
 import { Prisma } from "../generated/prisma/client.js";
 import type { AttendanceStatus, Role } from "../generated/prisma/enums.js";
 import { recordAuditLog } from "./audit.service.js";
+import { dispatchWorkflowEmailsNonBlocking } from "./email.service.js";
+import { createNotifications } from "./notification.service.js";
 import { env } from "../config/env.js";
 import { AppError } from "../utils/AppError.js";
 import {
@@ -156,6 +158,32 @@ export async function updateAttendancePolicy(
         },
       },
     });
+
+    const activeStaff = await tx.user.findMany({
+      where: {
+        isActive: true,
+        role: { in: ["EMPLOYEE", "HR"] },
+      },
+      select: { id: true },
+    });
+
+    await createNotifications(
+      tx,
+      activeStaff.map((staff) => ({
+        userId: staff.id,
+        title: "Work & Attendance Policy Updated",
+        message: `Company attendance policy was updated (${row.timezone}, break: ${row.breakMinutes}m).`,
+        type: "ADMIN_POLICY_UPDATED",
+        entityType: "ATTENDANCE_POLICY",
+        entityId: row.id,
+        metadata: {
+          timezone: row.timezone,
+          workStartTime: row.workStartTime,
+          workEndTime: row.workEndTime,
+          breakMinutes: row.breakMinutes,
+        },
+      }))
+    );
 
     return row;
   });
@@ -754,7 +782,7 @@ export async function updateAttendanceRecord(
 ) {
   const policy = await getOrCreateAttendancePolicy();
 
-  return prisma.$transaction(async (tx) => {
+  const result = await prisma.$transaction(async (tx) => {
     const existing = await tx.attendance.findUnique({
       where: { id: attendanceId },
       include: {
@@ -886,6 +914,43 @@ export async function updateAttendanceRecord(
       },
     });
 
+    const dateIso = formatDateOnlyIso(existing.date);
+    await createNotifications(tx, [
+      {
+        userId: existing.userId,
+        title: "Attendance Record Updated",
+        message: `Your attendance record for ${dateIso} was updated to ${updated.status} (${updated.workingMinutes} min).`,
+        type: "ATTENDANCE_CORRECTED",
+        entityType: "ATTENDANCE",
+        entityId: updated.id,
+        metadata: {
+          date: dateIso,
+          status: updated.status,
+          workingMinutes: updated.workingMinutes,
+        },
+      },
+    ]);
+
     return updated;
   });
+
+  const targetPath =
+    result.user.role === "HR" ? "/hr/my-attendance" : "/employee/attendance";
+  dispatchWorkflowEmailsNonBlocking([
+    {
+      to: result.user.email,
+      recipientName: result.user.name,
+      subject: `AttendEase — Attendance Record Updated (${formatDateOnlyIso(result.date)})`,
+      badgeLabel: "Attendance Updated",
+      heading: "Attendance Record Adjusted",
+      bodyLines: [
+        `An authorized reviewer updated your attendance record for ${formatDateOnlyIso(result.date)}.`,
+        `Updated Status: ${result.status} · Net Working Minutes: ${result.workingMinutes} min.`,
+      ],
+      actionLabel: "View Attendance",
+      actionUrl: `${env.FRONTEND_URL}${targetPath}`,
+    },
+  ]);
+
+  return result;
 }
